@@ -290,3 +290,10 @@ def test_another_seed_changes_the_photos(corpus: Path, catalog: Catalog, tmp_pat
     assert (tmp_path / f"{job.photo_id}.jpg").read_bytes() != (
         corpus / "photos" / f"{job.photo_id}.jpg"
     ).read_bytes()
+
+
+def test_generated_text_files_use_lf_line_endings(corpus: Path) -> None:
+    """Same bytes on Windows and Linux: no CRLF in the generated text files."""
+    names = ["manifest.json", "docs_index.yaml", "photos_index.json", "photos/pc200_clean_01.json"]
+    for name in names:
+        assert b"\r" not in (corpus / name).read_bytes(), name

@@ -73,7 +73,9 @@ def scan_spec(catalog: Catalog) -> DocumentSpec:
 
 
 def _write_json(path: Path, data: object) -> None:
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # newline="\n": same bytes on Windows and Linux, so checksums match across machines.
+    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def generate_corpus(catalog_dir: Path, output_dir: Path, seed: int) -> CorpusSummary:
@@ -101,6 +103,7 @@ def generate_corpus(catalog_dir: Path, output_dir: Path, seed: int) -> CorpusSum
             build_docs_index(built, pdf_dir, version), allow_unicode=True, sort_keys=False
         ),
         encoding="utf-8",
+        newline="\n",
     )
     _write_json(
         output_dir / "photos_index.json",

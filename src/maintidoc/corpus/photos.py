@@ -491,6 +491,8 @@ def generate_photos(
         )
     for label in labels:
         (out_dir / f"{label.photo_id}.json").write_text(
-            json.dumps(label.to_json(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            json.dumps(label.to_json(), ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",  # same bytes on every OS
         )
     return labels
