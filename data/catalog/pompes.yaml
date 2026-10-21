@@ -1,0 +1,341 @@
+# Ground-truth catalog: centrifugal pumps (fictional).
+# Every value below is the reference for the generated documents, the manifest and the evaluation.
+# Alarm texts are shared by the four models on purpose: only the values differ (hard negatives).
+
+id: pompes
+label: Pompes centrifuges
+access_group: maint_pompes
+manufacturer: MaintiPompe (fictif)
+panel_title: POMPE CENTRIFUGE
+
+spec_labels:
+  debit_nominal: Débit nominal
+  hauteur_manometrique: Hauteur manométrique totale
+  puissance_moteur: Puissance moteur
+  vitesse: Vitesse de rotation
+  pression_max: Pression maximale de service
+  temperature_fluide_max: Température maximale du fluide pompé
+  diametre_roue: Diamètre de la roue
+  masse: Masse à vide
+
+electrical_labels:
+  alimentation: Alimentation
+  disjoncteur: Calibre du disjoncteur moteur Q1
+  relais_thermique: Réglage du relais thermique F2
+  contacteur: Contacteur KM1
+  section_cable: Section des câbles d'alimentation
+  demarrage: Mode de démarrage
+
+indicators:
+  - label: MARCHE
+    color: vert
+    description: La pompe est en fonctionnement normal.
+  - label: TEMP
+    color: orange
+    description: Surveillance de la température des paliers.
+  - label: PRESSION
+    color: jaune
+    description: Surveillance de la pression de refoulement.
+  - label: NIVEAU
+    color: bleu
+    description: Surveillance du niveau dans la bâche d'aspiration.
+  - label: DÉFAUT
+    color: rouge
+    description: Défaut électrique ou mécanique ayant provoqué un arrêt.
+
+alarms:
+  - key: temp_haute
+    code: A01
+    indicator: TEMP
+    state: allumé
+    stops_machine: false
+    meaning: Température des paliers supérieure ou égale à {value}.
+    causes:
+      - Graissage insuffisant ou graisse dégradée dans les roulements.
+      - Désalignement de l'accouplement entre la pompe et le moteur.
+      - Température ambiante élevée ou ventilation du moteur obstruée.
+    actions:
+      - Vérifier le graissage des roulements selon la procédure associée.
+      - Contrôler visuellement l'accouplement et noter tout bruit anormal.
+      - Surveiller l'évolution de la température ; prévenir le responsable de maintenance si elle continue d'augmenter.
+    procedure: lubrification
+  - key: temp_critique
+    code: A02
+    indicator: TEMP
+    state: clignotant
+    stops_machine: true
+    meaning: Température des paliers supérieure ou égale à {value} ; la pompe s'arrête automatiquement.
+    causes:
+      - Roulement endommagé ou grippé.
+      - Désalignement important de l'accouplement.
+      - Alarme A01 ignorée pendant une durée prolongée.
+    actions:
+      - Ne pas redémarrer la pompe avant la fin du diagnostic.
+      - Consigner la pompe avant toute intervention (document consignation).
+      - Contrôler l'alignement et l'état des roulements selon la procédure associée.
+    procedure: alignement
+  - key: pression_haute
+    code: A03
+    indicator: PRESSION
+    state: allumé
+    stops_machine: false
+    meaning: Pression de refoulement supérieure ou égale à {value}.
+    causes:
+      - Vanne de refoulement partiellement fermée.
+      - Colmatage ou obstruction de la tuyauterie en aval.
+      - Clapet anti-retour bloqué.
+    actions:
+      - Vérifier la position des vannes du circuit de refoulement.
+      - Contrôler l'absence d'obstruction en aval de la pompe.
+      - Appliquer la procédure de vérification des vannes.
+    procedure: verification_vannes
+  - key: niveau_bas
+    code: A04
+    indicator: NIVEAU
+    state: allumé
+    stops_machine: false
+    meaning: Niveau bas dans la bâche d'aspiration ; arrêt de la pompe après une temporisation de {value} pour éviter la marche à sec.
+    causes:
+      - Alimentation de la bâche insuffisante.
+      - Crépine ou filtre d'aspiration colmaté.
+      - Capteur de niveau encrassé.
+    actions:
+      - Vérifier l'alimentation de la bâche d'aspiration.
+      - Nettoyer le filtre d'aspiration selon la procédure associée.
+      - Ne jamais shunter le capteur de niveau pour forcer le fonctionnement.
+    procedure: filtre_aspiration
+  - key: surintensite
+    code: A05
+    indicator: DÉFAUT
+    state: allumé
+    stops_machine: true
+    meaning: Surintensité moteur ; courant absorbé supérieur ou égal à {value}, déclenchement du relais thermique.
+    causes:
+      - Frottement mécanique ou roue partiellement bloquée.
+      - Débit supérieur au débit nominal.
+      - Défaut d'alimentation électrique (perte d'une phase).
+    actions:
+      - Ne pas réarmer le relais thermique plusieurs fois de suite.
+      - Faire contrôler l'installation électrique par une personne habilitée.
+      - Vérifier la libre rotation de l'arbre après consignation.
+    procedure: alignement
+  - key: vibrations
+    code: A06
+    indicator: DÉFAUT
+    state: clignotant
+    stops_machine: true
+    meaning: Vibrations excessives ; vitesse vibratoire efficace supérieure ou égale à {value}.
+    causes:
+      - Désalignement de l'accouplement.
+      - Balourd de la roue ou roue endommagée.
+      - Cavitation due à une pression d'aspiration trop faible.
+    actions:
+      - Consigner la pompe avant toute intervention.
+      - Contrôler l'alignement de l'accouplement selon la procédure associée.
+      - Vérifier les fixations de la pompe et du moteur sur le châssis.
+    procedure: alignement
+
+procedures:
+  - key: lubrification
+    title: Lubrification des roulements
+    duration_min: 30
+    lockout: true
+    param_label: Quantité de graisse par palier
+    tools: [Pompe à graisse, Graisse lithium NLGI 2, Chiffons propres]
+    steps:
+      - Consigner la pompe selon la procédure de consignation.
+      - Nettoyer les graisseurs et leur pourtour.
+      - Injecter {param} de graisse dans chaque palier, lentement.
+      - Retirer l'excédent de graisse expulsé par les évents.
+      - Déconsigner, remettre en marche et vérifier la température des paliers après une heure.
+  - key: garniture
+    title: Contrôle et remplacement de la garniture mécanique
+    duration_min: 120
+    lockout: true
+    param_label: Fuite admissible
+    tools: [Clés plates, Extracteur, Garniture de rechange, Lubrifiant de montage]
+    steps:
+      - Consigner la pompe et vidanger le corps de pompe.
+      - Observer la fuite au niveau de la garniture pendant la marche précédant l'arrêt.
+      - Si la fuite dépasse {param}, remplacer la garniture mécanique.
+      - Démonter le moteur et l'accouplement, puis extraire la garniture usagée.
+      - Monter la garniture neuve sans toucher les faces de friction.
+      - Remonter, déconsigner et contrôler l'étanchéité en fonctionnement.
+  - key: alignement
+    title: Contrôle de l'alignement de l'accouplement
+    duration_min: 60
+    lockout: true
+    param_label: Tolérance d'alignement
+    tools: [Comparateurs ou appareil d'alignement laser, Cales calibrées, Clés dynamométriques]
+    steps:
+      - Consigner la pompe selon la procédure de consignation.
+      - Retirer le carter de protection de l'accouplement.
+      - Mesurer l'écart radial et angulaire entre les deux arbres.
+      - Corriger avec des cales si l'écart dépasse {param}.
+      - Resserrer les fixations du moteur et remonter le carter de protection.
+      - Déconsigner et vérifier l'absence de vibrations anormales.
+  - key: filtre_aspiration
+    title: Nettoyage du filtre d'aspiration
+    duration_min: 45
+    lockout: true
+    param_label: Perte de charge maximale du filtre
+    tools: [Clés plates, Brosse souple, Joint de rechange]
+    steps:
+      - Consigner la pompe et fermer les vannes d'aspiration et de refoulement.
+      - Ouvrir le couvercle du filtre et retirer le panier.
+      - Nettoyer le panier à l'eau claire avec une brosse souple.
+      - Remplacer le joint si nécessaire et remonter le panier.
+      - Après remise en service, vérifier que la perte de charge reste inférieure à {param}.
+  - key: verification_vannes
+    title: Vérification des vannes et du circuit de refoulement
+    duration_min: 40
+    lockout: false
+    param_label: Couple de serrage des brides
+    tools: [Clé dynamométrique, Lampe, Fiche de contrôle]
+    steps:
+      - Vérifier que les vannes manuelles du refoulement sont entièrement ouvertes.
+      - Contrôler le fonctionnement du clapet anti-retour.
+      - Inspecter visuellement la tuyauterie à la recherche de fuites.
+      - Resserrer les brides au couple de {param} si une fuite est constatée, après consignation.
+      - Consigner les constats sur la fiche de contrôle.
+
+models:
+  - model: PC-200
+    specs:
+      debit_nominal: 20 m³/h
+      hauteur_manometrique: 32 m
+      puissance_moteur: 4 kW
+      vitesse: 2 950 tr/min
+      pression_max: 10 bar
+      temperature_fluide_max: 60 °C
+      diametre_roue: 160 mm
+      masse: 85 kg
+    alarm_values:
+      temp_haute: 80 °C
+      temp_critique: 95 °C
+      pression_haute: 6,0 bar
+      niveau_bas: 10 s
+      surintensite: 8,2 A
+      vibrations: 7,1 mm/s
+    procedures:
+      lubrification: {interval: "2 000 h", param: "12 g"}
+      garniture: {interval: "8 000 h", param: "3 gouttes par minute"}
+      alignement: {interval: "4 000 h", param: "0,05 mm"}
+      filtre_aspiration: {interval: "500 h", param: "0,20 bar"}
+      verification_vannes: {interval: "1 000 h", param: "45 N·m"}
+    electrical:
+      alimentation: 400 V triphasé 50 Hz
+      disjoncteur: 16 A
+      relais_thermique: 8,6 A
+      contacteur: AC-3 9 A
+      section_cable: 2,5 mm²
+      demarrage: Direct
+    panel: {layout: ligne, order: [MARCHE, TEMP, PRESSION, NIVEAU, DÉFAUT], color: "#c4c7cc"}
+    units:
+      - {equipment_id: EQ-PC200-01, serial: SN-PC200-0417, site: Site Nord (fictif), commissioning: "2021-03-15"}
+      - {equipment_id: EQ-PC200-02, serial: SN-PC200-0533, site: Site Sud (fictif), commissioning: "2022-09-01"}
+
+  - model: PC-350
+    specs:
+      debit_nominal: 35 m³/h
+      hauteur_manometrique: 40 m
+      puissance_moteur: 7,5 kW
+      vitesse: 2 900 tr/min
+      pression_max: 12 bar
+      temperature_fluide_max: 65 °C
+      diametre_roue: 200 mm
+      masse: 120 kg
+    alarm_values:
+      temp_haute: 85 °C
+      temp_critique: 100 °C
+      pression_haute: 7,5 bar
+      niveau_bas: 15 s
+      surintensite: 14,5 A
+      vibrations: 6,3 mm/s
+    procedures:
+      lubrification: {interval: "2 500 h", param: "18 g"}
+      garniture: {interval: "9 000 h", param: "4 gouttes par minute"}
+      alignement: {interval: "4 500 h", param: "0,06 mm"}
+      filtre_aspiration: {interval: "600 h", param: "0,25 bar"}
+      verification_vannes: {interval: "1 200 h", param: "60 N·m"}
+    electrical:
+      alimentation: 400 V triphasé 50 Hz
+      disjoncteur: 25 A
+      relais_thermique: 15,2 A
+      contacteur: AC-3 18 A
+      section_cable: 4 mm²
+      demarrage: Direct
+    panel: {layout: deux_lignes, order: [MARCHE, DÉFAUT, TEMP, PRESSION, NIVEAU], color: "#b9c3cf"}
+    units:
+      - {equipment_id: EQ-PC350-01, serial: SN-PC350-1102, site: Site Nord (fictif), commissioning: "2020-06-30"}
+      - {equipment_id: EQ-PC350-02, serial: SN-PC350-1187, site: Atelier Central (fictif), commissioning: "2023-01-16"}
+
+  - model: PC-500
+    specs:
+      debit_nominal: 50 m³/h
+      hauteur_manometrique: 48 m
+      puissance_moteur: 11 kW
+      vitesse: 1 470 tr/min
+      pression_max: 14 bar
+      temperature_fluide_max: 70 °C
+      diametre_roue: 250 mm
+      masse: 165 kg
+    alarm_values:
+      temp_haute: 75 °C
+      temp_critique: 92 °C
+      pression_haute: 9,0 bar
+      niveau_bas: 20 s
+      surintensite: 21,0 A
+      vibrations: 5,6 mm/s
+    procedures:
+      lubrification: {interval: "3 000 h", param: "25 g"}
+      garniture: {interval: "10 000 h", param: "5 gouttes par minute"}
+      alignement: {interval: "5 000 h", param: "0,08 mm"}
+      filtre_aspiration: {interval: "750 h", param: "0,30 bar"}
+      verification_vannes: {interval: "1 500 h", param: "80 N·m"}
+    electrical:
+      alimentation: 400 V triphasé 50 Hz
+      disjoncteur: 32 A
+      relais_thermique: 22,0 A
+      contacteur: AC-3 25 A
+      section_cable: 6 mm²
+      demarrage: Direct
+    panel: {layout: ligne, order: [DÉFAUT, NIVEAU, PRESSION, TEMP, MARCHE], color: "#d4cbb8"}
+    units:
+      - {equipment_id: EQ-PC500-01, serial: SN-PC500-2045, site: Site Sud (fictif), commissioning: "2019-11-04"}
+      - {equipment_id: EQ-PC500-02, serial: SN-PC500-2093, site: Atelier Central (fictif), commissioning: "2021-07-19"}
+
+  - model: PC-750
+    specs:
+      debit_nominal: 75 m³/h
+      hauteur_manometrique: 55 m
+      puissance_moteur: 18,5 kW
+      vitesse: 1 450 tr/min
+      pression_max: 16 bar
+      temperature_fluide_max: 72 °C
+      diametre_roue: 315 mm
+      masse: 240 kg
+    alarm_values:
+      temp_haute: 90 °C
+      temp_critique: 105 °C
+      pression_haute: 10,5 bar
+      niveau_bas: 30 s
+      surintensite: 34,0 A
+      vibrations: 4,5 mm/s
+    procedures:
+      lubrification: {interval: "3 500 h", param: "35 g"}
+      garniture: {interval: "12 000 h", param: "6 gouttes par minute"}
+      alignement: {interval: "6 000 h", param: "0,10 mm"}
+      filtre_aspiration: {interval: "800 h", param: "0,35 bar"}
+      verification_vannes: {interval: "1 800 h", param: "110 N·m"}
+    electrical:
+      alimentation: 400 V triphasé 50 Hz
+      disjoncteur: 50 A
+      relais_thermique: 35,5 A
+      contacteur: AC-3 38 A
+      section_cable: 10 mm²
+      demarrage: Étoile-triangle
+    panel: {layout: deux_lignes, order: [TEMP, PRESSION, NIVEAU, MARCHE, DÉFAUT], color: "#9fa4ab"}
+    units:
+      - {equipment_id: EQ-PC750-01, serial: SN-PC750-3310, site: Site Nord (fictif), commissioning: "2022-02-21"}
+      - {equipment_id: EQ-PC750-02, serial: SN-PC750-3356, site: Site Sud (fictif), commissioning: "2024-05-06"}

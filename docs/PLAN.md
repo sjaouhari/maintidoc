@@ -29,19 +29,19 @@ load and validate; unit tests run with sockets blocked.
 
 ## P1 — Catalog + corpus
 
-- [ ] `data/catalog/*.yaml`: 2 families × 4 models; specs, panel indicators, ≥ 6 alarms/model (code,
+- [x] `data/catalog/*.yaml`: 2 families × 4 models; specs, panel indicators, ≥ 6 alarms/model (code,
       indicator, state, meaning, causes, actions, procedure ref), ≥ 4 procedures/model, 16 units
-- [ ] Hard negatives by design (same indicator, different threshold per model); every alarm has a unique,
+- [x] Hard negatives by design (same indicator, different threshold per model); every alarm has a unique,
       checkable value
-- [ ] Deterministic generator (fixed seed): 38 French PDFs (32 per-model + `securite_generale`,
+- [x] Deterministic generator (fixed seed): 38 French PDFs (32 per-model + `securite_generale`,
       `consignation`, `depannage_cv75` v1.0 superseded, `note_technique_pc350` contradiction,
       `note_service_injection` with brief sentence + canary, `fiche_intervention_scan` without text layer
       and an OCR-only injection in a figure)
-- [ ] ~120 panel photos (clean, blur, dark, occluded_plate, perspective, out_of_scope, injection) + label JSON
-- [ ] `data/generated/manifest.json` (fact → document, version, page, element) + `docs_index.yaml`
-- [ ] Tests: same seed → same checksums; every alarm in the manifest; scanned doc has no text layer;
+- [x] ~120 panel photos (clean, blur, dark, occluded_plate, perspective, out_of_scope, injection) + label JSON
+- [x] `data/generated/manifest.json` (fact → document, version, page, element) + `docs_index.yaml`
+- [x] Tests: same seed → same checksums; every alarm in the manifest; scanned doc has no text layer;
       38 PDFs; photo labels match variants
-- [ ] Show the user 2 pages + 3 photo variants
+- [x] Show the user 2 pages + 3 photo variants
 
 **Acceptance:** `make corpus` builds everything deterministically from a clean checkout.
 

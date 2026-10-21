@@ -6,8 +6,13 @@ readme = "README.md"
 requires-python = "==3.11.*"
 # Exact pins, verified on PyPI when added (see docs/DECISIONS.md D-002).
 dependencies = [
+    "matplotlib==3.11.2",
+    "numpy==2.4.6",
+    "pillow==13.0.0",
     "pydantic==2.14.1",
+    "pymupdf==2.0",
     "pyyaml==6.0.3",
+    "reportlab==5.0.1",
 ]
 
 [dependency-groups]
@@ -17,6 +22,7 @@ dev = [
     "pytest-socket==0.8.1",
     "ruff==0.17.1",
     "types-pyyaml==6.0.12.20260906",
+    "types-reportlab==5.0.0.20261008",
 ]
 
 [build-system]
@@ -34,10 +40,14 @@ src = ["src", "services", "tests"]
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "S", "RUF"]
 # French text legitimately uses typographic apostrophes and guillemets.
-allowed-confusables = ["’", "«", "»", " "]
+allowed-confusables = ["’", "«", "»", "–", " "]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
+# Seeded pseudo-random generators make the synthetic corpus reproducible; no security use.
+"src/maintidoc/corpus/**" = ["S311"]
+# French document text: each sentence stays on one line so it can be proofread as written.
+"src/maintidoc/corpus/documents.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.11"

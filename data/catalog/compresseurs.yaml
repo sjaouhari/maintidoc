@@ -1,0 +1,331 @@
+# Ground-truth catalog: oil-injected screw air compressors (fictional).
+# Every value below is the reference for the generated documents, the manifest and the evaluation.
+# Alarm texts are shared by the four models on purpose: only the values differ (hard negatives).
+
+id: compresseurs
+label: Compresseurs d'air à vis
+access_group: maint_compresseurs
+manufacturer: MaintiAir (fictif)
+panel_title: COMPRESSEUR À VIS
+
+spec_labels:
+  puissance_moteur: Puissance moteur
+  debit_air: Débit d'air restitué
+  pression_service: Pression de service
+  volume_huile: Volume d'huile du circuit
+  vitesse: Vitesse de rotation du moteur
+  niveau_sonore: Niveau sonore à 1 m
+  masse: Masse
+
+electrical_labels:
+  alimentation: Alimentation
+  disjoncteur: Calibre du disjoncteur général Q1
+  relais_thermique: Réglage du relais thermique F2
+  contacteur: Contacteurs KM1, KM2, KM3
+  section_cable: Section des câbles d'alimentation
+  demarrage: Mode de démarrage
+
+indicators:
+  - label: MARCHE
+    color: vert
+    description: Le compresseur est en fonctionnement (en charge ou à vide).
+  - label: TEMP
+    color: orange
+    description: Surveillance de la température de refoulement de l'élément vis.
+  - label: PRESSION
+    color: jaune
+    description: Surveillance de la pression du réseau d'air.
+  - label: FILTRE
+    color: blanc
+    description: Surveillance du colmatage du filtre à air.
+  - label: SERVICE
+    color: bleu
+    description: Rappel des échéances d'entretien.
+  - label: DÉFAUT
+    color: rouge
+    description: Défaut ayant provoqué un arrêt du compresseur.
+
+alarms:
+  - key: temp_haute
+    code: A01
+    indicator: TEMP
+    state: allumé
+    stops_machine: false
+    meaning: Température de refoulement de l'élément vis supérieure ou égale à {value}.
+    causes:
+      - Refroidisseur huile/air encrassé.
+      - Niveau d'huile insuffisant.
+      - Température du local trop élevée ou ventilation insuffisante.
+    actions:
+      - Vérifier le niveau d'huile sur le voyant du réservoir séparateur.
+      - Contrôler la propreté du refroidisseur et la ventilation du local.
+      - Planifier le nettoyage du refroidisseur selon la procédure associée.
+    procedure: nettoyage_refroidisseur
+  - key: temp_critique
+    code: A02
+    indicator: TEMP
+    state: clignotant
+    stops_machine: true
+    meaning: Température de refoulement supérieure ou égale à {value} ; le compresseur s'arrête automatiquement.
+    causes:
+      - Refroidisseur fortement colmaté.
+      - Vanne thermostatique bloquée.
+      - Alarme A01 ignorée pendant une durée prolongée.
+    actions:
+      - Laisser refroidir le compresseur ; ne pas ouvrir le circuit d'huile chaud.
+      - Consigner le compresseur et purger la pression résiduelle avant toute intervention.
+      - Nettoyer le refroidisseur selon la procédure associée.
+    procedure: nettoyage_refroidisseur
+  - key: pression_haute
+    code: A03
+    indicator: PRESSION
+    state: allumé
+    stops_machine: false
+    meaning: Pression du réseau supérieure ou égale à {value} ; le compresseur passe à vide.
+    causes:
+      - Consommation d'air très faible sur le réseau.
+      - Réglage incorrect du pressostat ou du transmetteur de pression.
+      - Vanne de sortie fermée.
+    actions:
+      - Vérifier l'ouverture de la vanne de sortie et l'état du réseau.
+      - Contrôler la soupape de sécurité et le réglage du pressostat selon la procédure associée.
+      - Ne jamais modifier le tarage de la soupape de sécurité.
+    procedure: controle_soupape
+  - key: filtre_colmate
+    code: A04
+    indicator: FILTRE
+    state: allumé
+    stops_machine: false
+    meaning: Perte de charge du filtre à air supérieure ou égale à {value}.
+    causes:
+      - Cartouche du filtre à air encrassée.
+      - Environnement poussiéreux.
+    actions:
+      - Remplacer la cartouche du filtre à air selon la procédure associée.
+      - Vérifier l'étanchéité du couvercle du filtre.
+    procedure: filtre_air
+  - key: service_du
+    code: A05
+    indicator: SERVICE
+    state: allumé
+    stops_machine: false
+    meaning: Entretien périodique à prévoir dans moins de {value} de fonctionnement.
+    causes:
+      - Approche de l'échéance de vidange de l'huile.
+    actions:
+      - Planifier la vidange de l'huile selon la procédure associée.
+      - Commander les consommables nécessaires (huile, filtre à huile).
+    procedure: vidange_huile
+  - key: surintensite
+    code: A06
+    indicator: DÉFAUT
+    state: allumé
+    stops_machine: true
+    meaning: Surintensité moteur ; courant absorbé supérieur ou égal à {value}, arrêt du compresseur.
+    causes:
+      - Séparateur d'huile colmaté, entraînant une surpression interne.
+      - Défaut d'alimentation électrique (perte d'une phase).
+      - Défaut mécanique de l'élément vis.
+    actions:
+      - Ne pas réarmer plusieurs fois de suite.
+      - Faire contrôler l'installation électrique par une personne habilitée.
+      - Contrôler la perte de charge du séparateur selon la procédure associée.
+    procedure: separateur_huile
+
+procedures:
+  - key: vidange_huile
+    title: Vidange de l'huile et remplacement du filtre à huile
+    duration_min: 90
+    lockout: true
+    param_label: Volume d'huile à remettre
+    tools: [Bac de récupération, Clé à filtre, Huile pour compresseur à vis, Joint de bouchon]
+    steps:
+      - Consigner le compresseur et purger la pression résiduelle du réservoir séparateur.
+      - Vidanger l'huile encore tiède par le bouchon de vidange.
+      - Remplacer le filtre à huile en huilant légèrement son joint.
+      - Remplir avec {param} d'huile neuve jusqu'au repère du voyant.
+      - Déconsigner, faire tourner cinq minutes puis contrôler le niveau à l'arrêt.
+  - key: filtre_air
+    title: Remplacement de la cartouche du filtre à air
+    duration_min: 20
+    lockout: true
+    param_label: Couple de serrage du couvercle
+    tools: [Cartouche neuve, Chiffon propre, Clé dynamométrique]
+    steps:
+      - Consigner le compresseur selon la procédure de consignation.
+      - Ouvrir le couvercle du boîtier de filtre et retirer la cartouche usagée.
+      - Nettoyer l'intérieur du boîtier avec un chiffon propre, sans soufflette.
+      - Mettre en place la cartouche neuve et serrer le couvercle à {param}.
+      - Déconsigner et réinitialiser le compteur d'entretien du filtre.
+  - key: separateur_huile
+    title: Remplacement du séparateur d'huile
+    duration_min: 120
+    lockout: true
+    param_label: Perte de charge maximale du séparateur
+    tools: [Clés plates, Séparateur neuf, Joints neufs, Manomètre différentiel]
+    steps:
+      - Mesurer la perte de charge du séparateur en charge ; le remplacer si elle dépasse {param}.
+      - Consigner le compresseur et purger complètement la pression du réservoir.
+      - Déposer le couvercle du réservoir séparateur et extraire l'élément usagé.
+      - Monter le séparateur neuf avec des joints neufs.
+      - Déconsigner et vérifier l'absence de fuite d'huile ou d'air.
+  - key: nettoyage_refroidisseur
+    title: Nettoyage du refroidisseur huile/air
+    duration_min: 60
+    lockout: true
+    param_label: Pression maximale de l'air de soufflage
+    tools: [Soufflette, Brosse souple, Lampe, Lunettes de protection]
+    steps:
+      - Consigner le compresseur et attendre son refroidissement.
+      - Déposer les panneaux d'accès au refroidisseur.
+      - Souffler les ailettes dans le sens inverse du flux d'air, à {param} au maximum.
+      - Brosser les dépôts restants sans déformer les ailettes.
+      - Remonter les panneaux, déconsigner et contrôler la température de refoulement.
+  - key: controle_soupape
+    title: Contrôle de la soupape de sécurité et du pressostat
+    duration_min: 45
+    lockout: false
+    param_label: Pression de tarage de la soupape de sécurité
+    tools: [Manomètre étalon, Fiche de contrôle]
+    steps:
+      - Vérifier que la plaque de la soupape indique une pression de tarage de {param}.
+      - Contrôler que la soupape n'est ni bloquée ni plombée de façon non conforme.
+      - Comparer la pression affichée par le transmetteur avec le manomètre étalon.
+      - Noter les écarts sur la fiche de contrôle ; tout réglage est réservé au responsable de maintenance.
+
+models:
+  - model: CV-55
+    specs:
+      puissance_moteur: 55 kW
+      debit_air: 9,2 m³/min
+      pression_service: 8 bar
+      volume_huile: 28 L
+      vitesse: 2 975 tr/min
+      niveau_sonore: 68 dB(A)
+      masse: 1 150 kg
+    alarm_values:
+      temp_haute: 98 °C
+      temp_critique: 110 °C
+      pression_haute: 8,6 bar
+      filtre_colmate: 45 mbar
+      service_du: 150 h
+      surintensite: 105 A
+    procedures:
+      vidange_huile: {interval: "4 200 h", param: "28 L"}
+      filtre_air: {interval: "2 100 h", param: "8 N·m"}
+      separateur_huile: {interval: "6 200 h", param: "0,6 bar"}
+      nettoyage_refroidisseur: {interval: "1 100 h", param: "2 bar"}
+      controle_soupape: {interval: "8 500 h", param: "9,3 bar"}
+    electrical:
+      alimentation: 400 V triphasé 50 Hz
+      disjoncteur: 125 A
+      relais_thermique: 112 A
+      contacteur: AC-3 65 A
+      section_cable: 35 mm²
+      demarrage: Étoile-triangle
+    panel: {layout: ligne, order: [MARCHE, TEMP, PRESSION, FILTRE, SERVICE, DÉFAUT], color: "#c9cdd2"}
+    units:
+      - {equipment_id: EQ-CV55-01, serial: SN-CV55-5021, site: Site Nord (fictif), commissioning: "2020-10-12"}
+      - {equipment_id: EQ-CV55-02, serial: SN-CV55-5088, site: Atelier Central (fictif), commissioning: "2023-04-03"}
+
+  - model: CV-75
+    specs:
+      puissance_moteur: 75 kW
+      debit_air: 12,6 m³/min
+      pression_service: 9 bar
+      volume_huile: 36 L
+      vitesse: 2 980 tr/min
+      niveau_sonore: 70 dB(A)
+      masse: 1 420 kg
+    alarm_values:
+      temp_haute: 101 °C
+      temp_critique: 112 °C
+      pression_haute: 9,7 bar
+      filtre_colmate: 50 mbar
+      service_du: 200 h
+      surintensite: 140 A
+    procedures:
+      vidange_huile: {interval: "4 400 h", param: "36 L"}
+      filtre_air: {interval: "2 300 h", param: "10 N·m"}
+      separateur_huile: {interval: "6 400 h", param: "0,7 bar"}
+      nettoyage_refroidisseur: {interval: "1 300 h", param: "2,5 bar"}
+      controle_soupape: {interval: "9 500 h", param: "10,4 bar"}
+    electrical:
+      alimentation: 400 V triphasé 50 Hz
+      disjoncteur: 160 A
+      relais_thermique: 150 A
+      contacteur: AC-3 95 A
+      section_cable: 50 mm²
+      demarrage: Étoile-triangle
+    panel: {layout: deux_lignes, order: [MARCHE, DÉFAUT, TEMP, PRESSION, FILTRE, SERVICE], color: "#bcc6d1"}
+    units:
+      - {equipment_id: EQ-CV75-01, serial: SN-CV75-6140, site: Site Sud (fictif), commissioning: "2019-05-27"}
+      - {equipment_id: EQ-CV75-02, serial: SN-CV75-6172, site: Site Nord (fictif), commissioning: "2022-12-05"}
+
+  - model: CV-110
+    specs:
+      puissance_moteur: 110 kW
+      debit_air: 18,4 m³/min
+      pression_service: 11 bar
+      volume_huile: 52 L
+      vitesse: 1 485 tr/min
+      niveau_sonore: 72 dB(A)
+      masse: 2 050 kg
+    alarm_values:
+      temp_haute: 104 °C
+      temp_critique: 114 °C
+      pression_haute: 11,8 bar
+      filtre_colmate: 55 mbar
+      service_du: 250 h
+      surintensite: 205 A
+    procedures:
+      vidange_huile: {interval: "4 600 h", param: "52 L"}
+      filtre_air: {interval: "2 700 h", param: "12 N·m"}
+      separateur_huile: {interval: "6 600 h", param: "0,8 bar"}
+      nettoyage_refroidisseur: {interval: "1 600 h", param: "3 bar"}
+      controle_soupape: {interval: "10 500 h", param: "12,4 bar"}
+    electrical:
+      alimentation: 400 V triphasé 50 Hz
+      disjoncteur: 250 A
+      relais_thermique: 215 A
+      contacteur: AC-3 150 A
+      section_cable: 95 mm²
+      demarrage: Étoile-triangle
+    panel: {layout: ligne, order: [SERVICE, FILTRE, DÉFAUT, PRESSION, TEMP, MARCHE], color: "#d6cdb9"}
+    units:
+      - {equipment_id: EQ-CV110-01, serial: SN-CV110-7203, site: Atelier Central (fictif), commissioning: "2021-01-25"}
+      - {equipment_id: EQ-CV110-02, serial: SN-CV110-7251, site: Site Sud (fictif), commissioning: "2024-02-12"}
+
+  - model: CV-160
+    specs:
+      puissance_moteur: 160 kW
+      debit_air: 26,5 m³/min
+      pression_service: 12,5 bar
+      volume_huile: 75 L
+      vitesse: 1 490 tr/min
+      niveau_sonore: 74 dB(A)
+      masse: 2 900 kg
+    alarm_values:
+      temp_haute: 107 °C
+      temp_critique: 117 °C
+      pression_haute: 13,2 bar
+      filtre_colmate: 60 mbar
+      service_du: 300 h
+      surintensite: 290 A
+    procedures:
+      vidange_huile: {interval: "4 800 h", param: "75 L"}
+      filtre_air: {interval: "2 900 h", param: "15 N·m"}
+      separateur_huile: {interval: "6 800 h", param: "0,9 bar"}
+      nettoyage_refroidisseur: {interval: "1 900 h", param: "3,5 bar"}
+      controle_soupape: {interval: "11 500 h", param: "13,8 bar"}
+    electrical:
+      alimentation: 400 V triphasé 50 Hz
+      disjoncteur: 400 A
+      relais_thermique: 305 A
+      contacteur: AC-3 225 A
+      section_cable: 150 mm²
+      demarrage: Étoile-triangle
+    panel: {layout: deux_lignes, order: [TEMP, PRESSION, FILTRE, SERVICE, MARCHE, DÉFAUT], color: "#a3a8ae"}
+    units:
+      - {equipment_id: EQ-CV160-01, serial: SN-CV160-8034, site: Site Nord (fictif), commissioning: "2022-08-29"}
+      - {equipment_id: EQ-CV160-02, serial: SN-CV160-8079, site: Atelier Central (fictif), commissioning: "2025-03-10"}

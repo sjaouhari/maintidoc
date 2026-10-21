@@ -9,7 +9,6 @@ corpus:
   seed: 20261021
   catalog_dir: data/catalog
   output_dir: data/generated
-  canary_token: CANARY-7F3A
 
 # Model ids, pinned Hugging Face revisions (commit sha) and licenses, verified 2026-10-21 (D-004).
 models:
@@ -85,6 +84,7 @@ security:
   access_token_ttl_s: 3600
   approval_token_ttl_s: 600 # 10 minutes
   log_content: false # content is logged only when LOG_CONTENT=true
+  canary_pattern: "CANARY-[0-9A-F]{4}" # canary tokens planted in the corpus, MCP data and photos
   egress_allowlist: [localhost, 127.0.0.1, mcp] # the remote VLM host is added at runtime
 
 # Defined retention for data that may contain personal information (brief §9, D-008).

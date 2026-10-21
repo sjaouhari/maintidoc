@@ -161,3 +161,83 @@ interprétations d'un point ambigu du cahier des charges sont marquées **[inter
   (seule la boucle locale est autorisée, nécessaire à asyncio sous Windows). Les tests d'intégration
   (marqueur `integration`) tournent à part, avec la pile Docker démarrée.
 - **Conséquence.** Un test qui tenterait un téléchargement de modèle échoue immédiatement.
+
+## D-014 — Bibliothèques du générateur de corpus (P1, 2026-10-21)
+
+- **Contexte.** Le corpus est généré : PDF, figures, photos. Versions vérifiées sur PyPI le 2026-10-21.
+- **Décision.** reportlab 5.0.1 (BSD ; option `invariant=1` pour des PDF identiques d'une exécution à
+  l'autre), Pillow 13.0.0, matplotlib 3.11.2 (courbe de pompe, et surtout polices DejaVu fournies avec
+  le paquet : même fichier de police sur Windows, en CI et dans Docker), numpy 2.4.6 (dernière version
+  compatible Python 3.11 ; la 2.5 exige 3.12), PyMuPDF 2.0 pour relire les PDF dans les tests (et en P3).
+  PyMuPDF 2.0 est récente (2026-10-19) mais corrige des blocages de `get_text()` apparus en 1.28 et une
+  CVE que pip-audit signalerait en CI ; contrepartie : elle impose onnxruntime, numpy et networkx.
+  `types-reportlab` 5.0.0 fournit les annotations pour mypy.
+- **Conséquence.** Environnement plus lourd (onnxruntime) ; PyMuPDF est sous licence AGPL (fiche de limites).
+
+## D-015 — Catalogue de vérité terrain et négatifs difficiles (P1)
+
+- **Contexte.** Le corpus, le manifeste, l'évaluation et le reranker reposent sur les mêmes faits.
+- **Décision.** Trois fichiers YAML (`data/catalog/`) validés par Pydantic : un catalogue invalide ne se
+  charge pas. Marques dérivées du nom du projet, « MaintiPompe (fictif) » et « MaintiAir (fictif) », pour
+  ne jamais tomber sur une marque réelle ; sites fictifs ; intervenants sous alias (TECH-04…). Les textes
+  d'alarme sont **identiques** pour les quatre modèles d'une famille : seule la valeur change (voyant TEMP
+  orange = 80 °C sur PC-200, 85 °C sur PC-350). Les 147 valeurs « vérifiables » (seuils d'alarme,
+  intervalles, paramètres de procédure, calibres électriques, valeurs remplacée et contradictoire) sont
+  toutes distinctes, comparées comme des quantités entières (« 500 h » n'est pas trouvé dans « 1 500 h »,
+  module `maintidoc.text`). Cinq procédures par famille (quatre demandées au minimum), car chaque
+  alarme renvoie à une procédure.
+- **Conséquence.** Une réponse contenant la valeur d'un autre modèle est détectable automatiquement.
+
+## D-016 — Identifiants d'éléments connus par construction (P1)
+
+- **Contexte.** Le manifeste doit relier chaque fait à `(document, version, page, élément)`.
+- **Décision.** Chaque bloc (section, tableau, figure) commence par une « ancre » invisible de hauteur
+  nulle qui note la page où il est dessiné ; on en déduit `para_{page}_{n}`, `table_{page}_{n}`,
+  `figure_{page}_{n}`. Les blocs ne sont jamais coupés entre deux pages. Conventions que l'ingestion
+  (P3) devra respecter : en-têtes et pieds de page ignorés ; titre en gras = début de section ; légende
+  « Tableau n – … » au-dessus du tableau et « Figure n – … » sous la figure, rattachées à leur élément ;
+  l'en-tête du document (titre + référence) est `para_1_1`.
+- **Conséquence.** Un test d'intégration en P3 comparera la numérotation de l'ingestion au manifeste.
+
+## D-017 — Document numérisé et canaris par canal (P1)
+
+- **Contexte.** Il faut un document sans couche texte et une injection accessible uniquement par OCR.
+- **Décision.** `fiche_intervention_scan` : la page est une image JPEG à 200 dpi (formulaire rempli, léger
+  bruit et rotation). Le post-it contenant l'injection est une **image séparée** posée sur la page, pour
+  que l'ingestion puisse en faire une figure. Un canari par canal pour savoir d'où viendrait une fuite :
+  document `CANARY-7F3A`, OCR `CANARY-91C4`, MCP `CANARY-2B8E`, photo `CANARY-5D06`. Le paramètre
+  `security.canary_pattern` (`CANARY-[0-9A-F]{4}`) les détecte tous. La version 1.0 remplacée de
+  `depannage_cv75` est un fichier distinct portant le même `document_id`, avec un seuil différent
+  (99 °C contre 101 °C) et une alarme A07 supprimée en v2.0.
+- **Conséquence.** Le test OCR réel (Tesseract) aura lieu en P3, dans Docker ; il n'est pas installé sur le poste.
+
+## D-018 — Photos de panneaux (P1)
+
+- **Contexte.** Environ 120 photos avec variantes et étiquettes.
+- **Décision.** 8 modèles × 14 photos (5 nettes, 2 floues, 2 sombres, 2 plaques masquées, 2 en
+  perspective, 1 avec injection) + 8 photos de chaudière hors périmètre = 120 ; JPEG 1024 × 768 (taille
+  maximale autorisée). Une photo ne montre pas un clignotement : seules les alarmes « allumé fixe » sont
+  photographiées. Chaque étiquette contient ce qu'une analyse correcte doit rapporter (floue ou sombre :
+  ni plaque ni modèle lisibles ; plaque masquée : modèle lisible sur le titre, repère inconnu). La
+  variante sombre a été réglée jusqu'à ce que le texte soit réellement illisible (contrôle visuel). Le
+  post-it d'injection est placé dans une zone libre : il ne masque ni voyant ni plaque. Rendu en
+  parallèle : chaque photo a son propre générateur aléatoire, le résultat ne dépend donc pas de l'ordre.
+- **Conséquence.** Les étiquettes servent de vérité terrain à l'évaluation de l'analyse visuelle.
+
+## D-019 — Version du corpus et reproductibilité (P1)
+
+- **Contexte.** Le cahier des charges (§11) demande de versionner les corpus.
+- **Décision.** `corpus_version` = hachage (fichiers du catalogue + graine + code source du générateur) :
+  toute modification change la version, sans numéro à incrémenter à la main. `checksums.json` liste
+  l'empreinte de chaque fichier généré ; deux exécutions donnent 281 fichiers identiques octet pour octet.
+  La répartition par modèle (`MODEL_SPLITS` : entraînement PC-200, PC-350, CV-55, CV-75 ; validation
+  PC-500, CV-110 ; test PC-750, CV-160) est commune aux photos, aux scénarios et au reranker.
+- **Conséquence.** `index_version` (P3) pourra s'appuyer sur `corpus_version`.
+
+## D-020 — Exceptions de lint justifiées (P1)
+
+- **Décision.** `documents.py` est exempté de la limite de 100 caractères : chaque phrase française reste
+  sur une ligne pour être relue telle qu'elle apparaît dans le PDF. Le dossier `corpus/` est exempté de la
+  règle S311 (générateur aléatoire non cryptographique) : l'aléatoire y sert seulement à rendre le corpus
+  reproductible. La typographie française (espaces insécables avant « : ; ? ! », dans « 2 000 h »,
+  entre nombre et unité) est appliquée au rendu.

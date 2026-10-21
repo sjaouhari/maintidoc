@@ -78,7 +78,6 @@ class CorpusSettings(_Section):
     seed: int
     catalog_dir: Path
     output_dir: Path
-    canary_token: str = Field(min_length=6)
 
 
 class IngestionSettings(_Section):
@@ -147,6 +146,7 @@ class SecuritySettings(_Section):
     access_token_ttl_s: int = Field(gt=0)
     approval_token_ttl_s: int = Field(gt=0, le=600)
     log_content: bool
+    canary_pattern: str = Field(min_length=6)
     egress_allowlist: tuple[str, ...]
 
 
