@@ -1,0 +1,5 @@
+# Keep LF everywhere: scripts and Dockerfiles run in Linux containers and CI.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
