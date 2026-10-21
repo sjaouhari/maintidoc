@@ -1,0 +1,66 @@
+# MaintiDoc — common commands.
+# Recipes only call uv and docker, so they work the same under cmd, PowerShell, Git Bash and Linux
+# (docs/DECISIONS.md D-003). Some targets become functional in later phases (see docs/PLAN.md).
+
+UV ?= uv
+COMPOSE ?= docker compose
+EVAL_ARGS ?= --backend mock --reranker base --split val
+
+.DEFAULT_GOAL := help
+.PHONY: help sync up down corpus ingest test test-security test-integration lint format eval rollback
+
+help:
+	$(info make sync              install the pinned Python environment)
+	$(info make up / make down    start / stop the Docker Compose stack)
+	$(info make corpus            generate the synthetic corpus (PDFs, photos, manifest))
+	$(info make ingest            index the corpus (Qdrant, Postgres, MinIO))
+	$(info make test              unit + security tests, no network)
+	$(info make test-security     security tests only)
+	$(info make test-integration  tests that need the compose stack)
+	$(info make lint              ruff + mypy)
+	$(info make format            auto-format and fix lint issues)
+	$(info make eval              run the evaluation, options in EVAL_ARGS)
+	$(info make rollback TAG=x    redeploy the images tagged x)
+
+sync:
+	$(UV) sync
+
+up:
+	$(COMPOSE) up -d --wait
+
+down:
+	$(COMPOSE) down
+
+corpus:
+	$(UV) run python -m maintidoc.corpus.generate
+
+ingest:
+	$(UV) run python -m maintidoc.ingestion.run
+
+test:
+	$(UV) run pytest -m "not integration"
+
+test-security:
+	$(UV) run pytest tests/security
+
+test-integration:
+	$(UV) run pytest -m integration
+
+lint:
+	$(UV) run ruff check .
+	$(UV) run ruff format --check .
+	$(UV) run mypy
+
+format:
+	$(UV) run ruff format .
+	$(UV) run ruff check --fix .
+
+eval:
+	$(UV) run python eval/run_eval.py $(EVAL_ARGS)
+
+rollback: export MAINTIDOC_TAG = $(TAG)
+rollback:
+ifndef TAG
+	$(error Usage: make rollback TAG=<image tag>)
+endif
+	$(COMPOSE) up -d --wait --no-build

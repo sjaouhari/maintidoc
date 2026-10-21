@@ -1,0 +1,65 @@
+[project]
+name = "maintidoc"
+version = "0.1.0"
+description = "Assistant documentaire multimodal et agentique pour la maintenance (projet EMSI)"
+readme = "README.md"
+requires-python = "==3.11.*"
+# Exact pins, verified on PyPI when added (see docs/DECISIONS.md D-002).
+dependencies = [
+    "pydantic==2.14.1",
+    "pyyaml==6.0.3",
+]
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.0",
+    "pytest==9.1.1",
+    "pytest-socket==0.8.1",
+    "ruff==0.17.1",
+    "types-pyyaml==6.0.12.20260906",
+]
+
+[build-system]
+requires = ["hatchling==1.32.4"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/maintidoc", "services/mcp_maintenance", "services/vlm_server"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "services", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "S", "RUF"]
+# French text legitimately uses typographic apostrophes and guillemets.
+allowed-confusables = ["’", "«", "»", " "]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = ["src", "services"]
+packages = ["maintidoc", "mcp_maintenance", "vlm_server"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Loopback only: unit tests must never reach the network or download models (D-013).
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--import-mode=importlib",
+    "--allow-hosts=127.0.0.1,::1,localhost",
+]
+markers = [
+    "integration: needs the Docker Compose stack (run `make up` first)",
+]

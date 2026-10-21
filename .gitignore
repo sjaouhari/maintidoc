@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Generated data and artifacts (rebuilt by `make corpus` / `make ingest`)
+data/generated/
+mlruns/
+mlartifacts/
+# eval/reports/ IS committed: the evaluation report is built from it.
+
+# Model weights and checkpoints
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.gguf
+/models/
+training/reranker/output/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Teacher's brief: local copy only (D-001)
+docs/brief.pdf
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
