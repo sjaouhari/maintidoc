@@ -241,3 +241,18 @@ interprétations d'un point ambigu du cahier des charges sont marquées **[inter
   règle S311 (générateur aléatoire non cryptographique) : l'aléatoire y sert seulement à rendre le corpus
   reproductible. La typographie française (espaces insécables avant « : ; ? ! », dans « 2 000 h »,
   entre nombre et unité) est appliquée au rendu.
+
+## D-021 — MinIO : image communautaire figée (P2, 2026-10-21)
+
+- **Contexte.** Le cahier des charges (§3) propose MinIO pour les fichiers. Vérification faite le
+  2026-10-21 : le dépôt communautaire de MinIO n'est plus maintenu (« source-only distribution », plus
+  de binaires ni d'images publiés) et le dépôt `minio/minio` a disparu de Docker Hub. La dernière version
+  communautaire publiée en source est RELEASE.2025-10-15.
+- **Décision** (choix validé par l'utilisateur parmi trois options : image figée, RustFS, compilation
+  depuis les sources). On garde MinIO avec l'image `bitnamilegacy/minio:2025.7.23-debian-12-r5`, épinglée
+  par empreinte (`sha256:6dabb4a2088c9a79908de3bc05f4586c23ad2182c8908e7e3acbf61c1467fb20`).
+  Le code accède au stockage uniquement par l'API S3, sans dépendre de fonctions propres à MinIO.
+- **Conséquence.** Pas d'écart sur la pile, mais l'image ne recevra plus de correctifs de sécurité :
+  acceptable pour une démonstration locale non exposée, à signaler dans la fiche de limites. Si l'image
+  disparaissait, le repli prévu est RustFS (Apache-2.0, compatible S3) : une ligne à changer dans Docker
+  Compose.

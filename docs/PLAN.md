@@ -48,10 +48,11 @@ load and validate; unit tests run with sockets blocked.
 ## 🧑 Checkpoint B — corpus review
 
 - [ ] User reviews the look and the French of the corpus
+      *(2026-10-21: user asked to continue without blocking; feedback will be applied when it comes)*
 
 ## P2 — Livrable 1 (cadrage et architecture)
 
-- [ ] `docs/livrables/01_cadrage_architecture.md`: objectives, scope, users, corpus, Mermaid diagrams
+- [x] `docs/livrables/01_cadrage_architecture.md`: objectives, scope, users, corpus, Mermaid diagrams
       (architecture, data flow, LangGraph), risk table, planning, solo-scale adjustments — consistent with
       DECISIONS, no claimed results
 
