@@ -2,11 +2,15 @@
 
 The fakes need no download (unit tests, CI, `EMBEDDER=fake`). They are not random: the text
 fake uses the hashing trick, so texts sharing words get similar vectors and retrieval tests
-remain meaningful. Real models are imported lazily: they need the optional `ml` extra.
+remain meaningful. Real models need the optional `ml` extra.
+
+Real models load on first use and `release()` frees them: the laptop has little memory, so
+BGE-M3 and CLIP are never in memory at the same time during ingestion (DECISIONS D-033).
 """
 
 from __future__ import annotations
 
+import gc
 import math
 import re
 import zlib
@@ -28,6 +32,10 @@ class TextEmbedder(Protocol):
 
     def embed_texts(self, texts: list[str]) -> list[list[float]]: ...
 
+    def release(self) -> None:
+        """Free the model memory (it is loaded again on the next call)."""
+        ...
+
 
 class ImageEmbedder(Protocol):
     """CLIP: images and texts in the same space (text -> figure search, P4)."""
@@ -38,6 +46,8 @@ class ImageEmbedder(Protocol):
     def embed_images(self, images: list[Image.Image]) -> list[list[float]]: ...
 
     def embed_texts(self, texts: list[str]) -> list[list[float]]: ...
+
+    def release(self) -> None: ...
 
 
 def _unit(vector: list[float]) -> list[float]:
@@ -60,6 +70,9 @@ class FakeTextEmbedder:
     def embed_texts(self, texts: list[str]) -> list[list[float]]:
         return [hashed_words(t, self.dim) for t in texts]
 
+    def release(self) -> None:
+        pass
+
 
 class FakeImageEmbedder:
     """Images: colors of a 16 x 10 thumbnail. Texts: hashed words (no shared meaning)."""
@@ -78,6 +91,9 @@ class FakeImageEmbedder:
     def embed_texts(self, texts: list[str]) -> list[list[float]]:
         return [hashed_words(t, self.dim) for t in texts]
 
+    def release(self) -> None:
+        pass
+
 
 def _encode(model: Any, inputs: list[Any], batch_size: int) -> list[list[float]]:
     vectors = model.encode(
@@ -87,39 +103,63 @@ def _encode(model: Any, inputs: list[Any], batch_size: int) -> list[list[float]]
     return result
 
 
-class SentenceTransformerTextEmbedder:
-    def __init__(self, ref: ModelRef, batch_size: int = 16) -> None:
-        from sentence_transformers import SentenceTransformer
+class LazyModel:
+    """A sentence-transformers model loaded on first use and freed by `release()`."""
 
-        self._model = SentenceTransformer(ref.id, revision=ref.revision, device="cpu")
-        self.dim = int(self._model.get_embedding_dimension())
-        self.name, self.batch_size = f"{ref.id}@{ref.revision}", batch_size
+    def __init__(self, ref: ModelRef, dim: int) -> None:
+        self.ref, self.dim = ref, dim
+        self._model: Any = None
+
+    def get(self) -> Any:
+        if self._model is None:
+            from sentence_transformers import SentenceTransformer
+
+            self._model = SentenceTransformer(self.ref.id, revision=self.ref.revision, device="cpu")
+            actual = int(self._model.get_embedding_dimension())
+            if actual != self.dim:
+                raise ValueError(f"{self.ref.id} gives {actual} dimensions, {self.dim} expected")
+        return self._model
+
+    def release(self) -> None:
+        self._model = None
+        gc.collect()
+
+
+class SentenceTransformerTextEmbedder:
+    def __init__(self, ref: ModelRef, batch_size: int = 8) -> None:
+        self._model = LazyModel(ref, TEXT_DIM)
+        self.dim, self.name, self.batch_size = TEXT_DIM, f"{ref.id}@{ref.revision}", batch_size
 
     def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        return _encode(self._model, texts, self.batch_size)
+        return _encode(self._model.get(), texts, self.batch_size)
+
+    def release(self) -> None:
+        self._model.release()
 
 
 class ClipEmbedder:
-    """CLIP image encoder + its multilingual text encoder (French queries), same 512-d space."""
+    """CLIP image encoder + its multilingual text encoder (French queries), same 512-d space.
 
-    def __init__(self, image_ref: ModelRef, text_ref: ModelRef, batch_size: int = 16) -> None:
-        from sentence_transformers import SentenceTransformer
+    The two encoders load separately: a text-only search never loads the image encoder.
+    """
 
-        self._image_model = SentenceTransformer(
-            image_ref.id, revision=image_ref.revision, device="cpu"
-        )
-        self._text_model = SentenceTransformer(
-            text_ref.id, revision=text_ref.revision, device="cpu"
-        )
-        self.dim = int(self._image_model.get_embedding_dimension())
+    def __init__(self, image_ref: ModelRef, text_ref: ModelRef, batch_size: int = 8) -> None:
+        self._image_model = LazyModel(image_ref, IMAGE_DIM)
+        self._text_model = LazyModel(text_ref, IMAGE_DIM)
+        self.dim = IMAGE_DIM
         self.name = f"{image_ref.id}@{image_ref.revision}+{text_ref.id}@{text_ref.revision}"
         self.batch_size = batch_size
 
     def embed_images(self, images: list[Image.Image]) -> list[list[float]]:
-        return _encode(self._image_model, [i.convert("RGB") for i in images], self.batch_size)
+        rgb = [i.convert("RGB") for i in images]
+        return _encode(self._image_model.get(), rgb, self.batch_size)
 
     def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        return _encode(self._text_model, texts, self.batch_size)
+        return _encode(self._text_model.get(), texts, self.batch_size)
+
+    def release(self) -> None:
+        self._image_model.release()
+        self._text_model.release()
 
 
 def make_embedders(settings: Settings) -> tuple[TextEmbedder, ImageEmbedder]:

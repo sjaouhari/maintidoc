@@ -138,3 +138,47 @@ def test_new_embedder_rebuilds_everything(
     assert len(rebuilt.indexed) == len(small_subset)
     info = stores.vectors.client.get_collection(stores.vectors.text_collection)
     assert info.config.params.vectors.size == 256  # type: ignore[union-attr]
+
+
+class RecordingText(FakeTextEmbedder):
+    def __init__(self, log: list[str]) -> None:
+        super().__init__()
+        self.log = log
+
+    def embed_texts(self, texts: list[str]) -> list[list[float]]:
+        self.log.append("text")
+        return super().embed_texts(texts)
+
+    def release(self) -> None:
+        self.log.append("release text")
+
+
+class RecordingImage(FakeImageEmbedder):
+    def __init__(self, log: list[str]) -> None:
+        super().__init__()
+        self.log = log
+
+    def embed_images(self, images: list[Image.Image]) -> list[list[float]]:
+        self.log.append("image")
+        return super().embed_images(images)
+
+    def release(self) -> None:
+        self.log.append("release image")
+
+
+def test_text_model_is_released_before_images_are_embedded(small_corpus: Path) -> None:
+    """Low memory: BGE-M3 and CLIP are never needed at the same time (D-033)."""
+    log: list[str] = []
+    models_ = Models(RecordingText(log), RecordingImage(log), FakeOcr())
+    ingest_corpus(
+        small_corpus,
+        ExtractionSettings(),
+        1,
+        models_,
+        make_stores(),
+        small_corpus / "index_manifest.json",
+    )
+    first_image = log.index("image")
+    assert log.index("release text") < first_image
+    assert "text" not in log[first_image:]
+    assert log[-1] == "release image"

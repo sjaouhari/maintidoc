@@ -51,6 +51,8 @@ def collect_candidates(
             q = EvidenceQuery(query.question, DEMO_USERS[query.user_id], equipment_model=model)
             query_text, candidates = retriever.collect(q)
             runs.append(QueryRun(query, condition, query_text, candidates))
+    text_embedder.release()  # the rerankers are loaded only after this
+    image_embedder.release()
     return runs
 
 

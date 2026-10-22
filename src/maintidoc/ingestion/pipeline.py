@@ -118,13 +118,23 @@ class Models:
     ocr: OcrEngine
 
 
-def ingest_document(
+@dataclass(frozen=True)
+class PendingDocument:
+    """A document whose text is indexed and whose images still wait for CLIP (phase 2)."""
+
+    doc: dict[str, Any]
+    chunks: list[Chunk]
+    images: dict[str, bytes]
+
+
+def index_text(
     doc: dict[str, Any],
     corpus_dir: Path,
     extraction: ExtractionSettings,
     models: Models,
     stores: Stores,
-) -> None:
+) -> PendingDocument:
+    """Phase 1: extract, store the files, replace the document's text vectors."""
     pdf_path = corpus_dir / doc["file"]
     elements = extract_document(pdf_path, extraction, models.ocr)
     chunks = build_chunks(doc, elements)
@@ -140,24 +150,28 @@ def ingest_document(
     # text alone does not always contain.
     text_chunks = [c for c in chunks if c.element_type in TEXT_TYPES and c.text.strip()]
     text_vectors = models.text.embed_texts([f"{doc['title']}\n{c.text}" for c in text_chunks])
+    stores.vectors.delete_document(doc["document_id"], doc["version"])
+    stores.vectors.upsert(
+        stores.vectors.text_collection,
+        [
+            IndexedPoint(c.chunk_id, v, chunk_payload(c, doc["title"]))
+            for c, v in zip(text_chunks, text_vectors, strict=True)
+        ],
+    )
+    return PendingDocument(doc, chunks, images)
+
+
+def index_visuals(pending: PendingDocument, models: Models, stores: Stores) -> None:
+    """Phase 2: image vectors, then the metadata record (written last)."""
+    doc, chunks, images = pending.doc, pending.chunks, pending.images
     visual_chunks = [
         c for c in chunks if c.element_type in VISUAL_TYPES and c.ref.element_id in images
     ]
     visual_vectors = models.image.embed_images(
         [Image.open(io.BytesIO(images[c.ref.element_id])) for c in visual_chunks]
     )
-
-    vectors = stores.vectors
-    vectors.delete_document(doc["document_id"], doc["version"])
-    vectors.upsert(
-        vectors.text_collection,
-        [
-            IndexedPoint(c.chunk_id, v, chunk_payload(c, doc["title"]))
-            for c, v in zip(text_chunks, text_vectors, strict=True)
-        ],
-    )
-    vectors.upsert(
-        vectors.visual_collection,
+    stores.vectors.upsert(
+        stores.vectors.visual_collection,
         [
             IndexedPoint(c.chunk_id, v, chunk_payload(c, doc["title"]))
             for c, v in zip(visual_chunks, visual_vectors, strict=True)
@@ -172,13 +186,12 @@ def ingest_document(
         family=doc["family"],
         models=doc["models"],
         access_groups=doc["access_groups"],
-        object_key=f"pdfs/{pdf_path.name}",
+        object_key=f"pdfs/{Path(doc['file']).name}",
         sha256=doc["sha256"],
         pages=doc["pages"],
     )
-    stores.metadata.replace_document(
-        record, chunks
-    )  # last: a crash before this re-ingests the document
+    # Written last: after a crash, a document without its record is ingested again.
+    stores.metadata.replace_document(record, chunks)
 
 
 def ingest_corpus(
@@ -206,6 +219,7 @@ def ingest_corpus(
         stores.metadata.delete_document(document_id, version)
 
     indexed, skipped = [], []
+    pending: list[PendingDocument] = []
     for doc in documents:
         key = (doc["document_id"], doc["version"])
         label = f"{key[0]}@{key[1]}"
@@ -213,8 +227,12 @@ def ingest_corpus(
         if unchanged and stores.vectors.count_document(*key) > 0:
             skipped.append(label)
             continue
-        ingest_document(doc, corpus_dir, extraction, models, stores)
+        pending.append(index_text(doc, corpus_dir, extraction, models, stores))
         indexed.append(label)
+    models.text.release()  # BGE-M3 leaves memory before CLIP is loaded
+    for item in pending:
+        index_visuals(item, models, stores)
+    models.image.release()
 
     version = index_version(config, documents)
     for state_key, value in (
