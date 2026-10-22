@@ -6,6 +6,8 @@ readme = "README.md"
 requires-python = "==3.11.*"
 # Exact pins, verified on PyPI when added (see docs/DECISIONS.md D-002).
 dependencies = [
+    "fastapi==0.158.2",
+    "httpx2==2.16.0",
     "matplotlib==3.11.2",
     "minio==7.2.20",
     "numpy==2.4.6",
@@ -17,6 +19,7 @@ dependencies = [
     "pyyaml==6.0.3",
     "qdrant-client==1.19.1",
     "reportlab==5.0.1",
+    "uvicorn==0.54.0",
 ]
 
 # Real embedding models (sentence-transformers + CPU-only torch). Not needed for the tests,
@@ -25,6 +28,8 @@ dependencies = [
 ml = [
     "sentence-transformers[image]==6.2.0",
     "torch==2.14.1",
+    # Must come from the same CPU index as torch: the PyPI build expects the CUDA torch.
+    "torchvision==0.29.1",
 ]
 
 [dependency-groups]
@@ -48,6 +53,9 @@ packages = ["src/maintidoc", "services/mcp_maintenance", "services/vlm_server"]
 line-length = 100
 target-version = "py311"
 src = ["src", "services", "tests"]
+# Generated from services/vlm_server/server.py by notebooks/make_vlm_server_notebook.py:
+# formatting it would change the embedded server copy (checked by a test).
+extend-exclude = ["notebooks/kaggle_vlm_server.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "S", "RUF"]
@@ -60,6 +68,8 @@ allowed-confusables = ["’", "«", "»", "–", " "]
 "src/maintidoc/corpus/**" = ["S311"]
 # French document text: each sentence stays on one line so it can be proofread as written.
 "src/maintidoc/corpus/documents.py" = ["E501"]
+# French notebook text in the notebook generators, kept as written.
+"notebooks/make_*.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.11"
@@ -72,8 +82,10 @@ packages = ["maintidoc", "mcp_maintenance", "vlm_server"]
 untyped_calls_exclude = ["pymupdf"]
 
 [[tool.mypy.overrides]]
-# No type information: pytesseract (no stubs), sentence_transformers (optional `ml` extra).
-module = ["pytesseract", "pytesseract.*", "sentence_transformers", "sentence_transformers.*"]
+# No type information: pytesseract (no stubs); sentence_transformers, torch and transformers
+# (optional, not installed for the tests: only the `ml` extra and the Kaggle notebooks have them).
+module = ["pytesseract", "pytesseract.*", "sentence_transformers", "sentence_transformers.*",
+          "torch", "torch.*", "transformers", "transformers.*", "uvicorn"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]
@@ -101,6 +113,7 @@ filterwarnings = [
 # CPU-only torch wheels on every platform (no GPU locally, smaller Docker images).
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu" }]
+torchvision = [{ index = "pytorch-cpu" }]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
