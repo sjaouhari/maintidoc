@@ -169,9 +169,21 @@ def build_manifest(
     missing = sorted(f for f, entry in facts.items() if not entry["locations"])
     if missing:
         raise ValueError(f"facts without any location in the corpus: {missing}")
+    # Every element placed by the generator, with or without facts: ingestion must find
+    # exactly these ids (pages are listed too).
+    documents = [
+        {
+            "document_id": spec.document_id,
+            "document_version": spec.version,
+            "elements": [e.element_id for e in placed if e.kind != "page"]
+            + [f"page_{n}" for n in range(1, pages + 1)],
+        }
+        for spec, placed, pages in built
+    ]
     return {
         "corpus_version": corpus_version,
         "seed": seed,
+        "documents": documents,
         "facts": [{"fact_id": fact_id, **entry} for fact_id, entry in sorted(facts.items())],
     }
 

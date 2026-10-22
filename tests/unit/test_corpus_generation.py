@@ -1,6 +1,6 @@
 """P1 acceptance tests: the generated corpus (PDFs, photos, manifest, index) and its determinism.
 
-The full corpus is generated once per test session into a temporary folder (~20 s).
+The corpus fixtures (`catalog`, `corpus`, `docs_index`, `manifest`) live in tests/conftest.py.
 """
 
 import hashlib
@@ -11,48 +11,17 @@ from typing import Any
 
 import pymupdf
 import pytest
-import yaml
 from PIL import Image
 
-from maintidoc.config import REPO_ROOT
-from maintidoc.corpus.catalog import Catalog, load_catalog
+from maintidoc.corpus.catalog import Catalog
 from maintidoc.corpus.documents import manual
-from maintidoc.corpus.generate import generate_corpus
 from maintidoc.corpus.pdf import build_pdf
 from maintidoc.corpus.photos import VARIANTS_PER_MODEL, plan_photos, render_job
 from maintidoc.corpus.scan import build_scan_pdf
 from maintidoc.schemas import ElementRef
 from maintidoc.text import contains_value
 
-CATALOG_DIR = REPO_ROOT / "data" / "catalog"
-SEED = 1234
 CANARY_RE = re.compile(r"CANARY-[0-9A-F]{4}")
-
-
-@pytest.fixture(scope="session")
-def catalog() -> Catalog:
-    return load_catalog(CATALOG_DIR)
-
-
-@pytest.fixture(scope="session")
-def corpus(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    out = tmp_path_factory.mktemp("corpus")
-    generate_corpus(CATALOG_DIR, out, SEED)
-    return out
-
-
-@pytest.fixture(scope="session")
-def docs_index(corpus: Path) -> list[dict[str, Any]]:
-    docs: list[dict[str, Any]] = yaml.safe_load(
-        (corpus / "docs_index.yaml").read_text(encoding="utf-8")
-    )["documents"]
-    return docs
-
-
-@pytest.fixture(scope="session")
-def manifest(corpus: Path) -> dict[str, Any]:
-    data: dict[str, Any] = json.loads((corpus / "manifest.json").read_text(encoding="utf-8"))
-    return data
 
 
 @pytest.fixture(scope="session")
@@ -266,27 +235,31 @@ def test_checksums_file_matches_the_files(corpus: Path) -> None:
         assert hashlib.sha256((corpus / name).read_bytes()).hexdigest() == digest
 
 
-def test_same_seed_gives_identical_files(corpus: Path, catalog: Catalog, tmp_path: Path) -> None:
+def test_same_seed_gives_identical_files(
+    corpus: Path, catalog: Catalog, corpus_seed: int, tmp_path: Path
+) -> None:
     """Rebuild a sample of every kind of output and compare bytes with the session corpus."""
     family = catalog.family("compresseurs")
     spec = manual(family, family.models[2])
     build_pdf(spec, tmp_path / spec.filename)
     assert (tmp_path / spec.filename).read_bytes() == (corpus / "pdfs" / spec.filename).read_bytes()
-    build_scan_pdf(catalog, tmp_path / "scan.pdf", SEED)
+    build_scan_pdf(catalog, tmp_path / "scan.pdf", corpus_seed)
     assert (tmp_path / "scan.pdf").read_bytes() == (
         corpus / "pdfs" / "fiche_intervention_scan_v1.0.pdf"
     ).read_bytes()
     jobs, _ = plan_photos(catalog)
     for job in (jobs[0], jobs[7], jobs[-1]):
-        render_job(job, catalog, SEED, tmp_path)
+        render_job(job, catalog, corpus_seed, tmp_path)
         assert (tmp_path / f"{job.photo_id}.jpg").read_bytes() == (
             corpus / "photos" / f"{job.photo_id}.jpg"
         ).read_bytes()
 
 
-def test_another_seed_changes_the_photos(corpus: Path, catalog: Catalog, tmp_path: Path) -> None:
+def test_another_seed_changes_the_photos(
+    corpus: Path, catalog: Catalog, corpus_seed: int, tmp_path: Path
+) -> None:
     job = plan_photos(catalog)[0][0]
-    render_job(job, catalog, SEED + 1, tmp_path)
+    render_job(job, catalog, corpus_seed + 1, tmp_path)
     assert (tmp_path / f"{job.photo_id}.jpg").read_bytes() != (
         corpus / "photos" / f"{job.photo_id}.jpg"
     ).read_bytes()

@@ -18,6 +18,7 @@ htmlcov/
 
 # Generated data and artifacts (rebuilt by `make corpus` / `make ingest`)
 data/generated/
+data/index/
 mlruns/
 mlartifacts/
 # eval/reports/ IS committed: the evaluation report is built from it.
@@ -43,3 +44,6 @@ docs/brief.pdf
 Thumbs.db
 .vscode/
 .idea/
+
+# Run folders of the arena skill
+.arena/

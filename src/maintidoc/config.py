@@ -27,6 +27,9 @@ ENV_OVERRIDES: dict[str, tuple[str, ...]] = {
     "VLM_REMOTE_URL": ("vlm", "remote_base_url"),
     "RERANKER": ("retrieval", "reranker"),
     "LOG_CONTENT": ("security", "log_content"),
+    "QDRANT_URL": ("services", "qdrant_url"),
+    "POSTGRES_HOST": ("services", "postgres_host"),
+    "MINIO_ENDPOINT": ("services", "minio_endpoint"),
 }
 
 # Secrets are only ever read from the environment (DECISIONS D-012).
@@ -84,6 +87,21 @@ class IngestionSettings(_Section):
     ocr_min_chars: int = Field(gt=0)
     ocr_dpi: int = Field(ge=150, le=600)
     ocr_lang: str
+    page_dpi: int = Field(ge=50, le=300)
+    figure_dpi: int = Field(ge=72, le=300)
+    margin_pt: float = Field(ge=0)
+    chunking_version: int = Field(ge=1)
+
+
+class ServicesSettings(_Section):
+    qdrant_url: str
+    postgres_host: str
+    postgres_port: int = Field(gt=0)
+    postgres_db: str
+    postgres_user: str
+    minio_endpoint: str
+    minio_bucket: str = Field(pattern=r"^[a-z0-9][a-z0-9.-]{2,62}$")
+    minio_secure: bool
 
 
 class RetrievalSettings(_Section):
@@ -160,6 +178,7 @@ class Settings(_Section):
     corpus: CorpusSettings
     models: ModelsSettings
     ingestion: IngestionSettings
+    services: ServicesSettings
     retrieval: RetrievalSettings
     vlm: VLMSettings
     budgets: BudgetSettings

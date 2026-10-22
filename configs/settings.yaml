@@ -42,6 +42,21 @@ ingestion:
   ocr_min_chars: 50 # a page with fewer native characters goes through OCR
   ocr_dpi: 300
   ocr_lang: fra
+  page_dpi: 110 # page images kept for display and visual search
+  figure_dpi: 150 # figure crops
+  margin_pt: 55 # running header and footer zone, ignored by extraction
+  chunking_version: 1 # bump when the element extraction rules change
+
+# Hosts as seen from the laptop; inside Docker Compose the env overrides point to the services.
+services:
+  qdrant_url: http://localhost:6333
+  postgres_host: localhost
+  postgres_port: 5432
+  postgres_db: maintidoc
+  postgres_user: maintidoc
+  minio_endpoint: localhost:9000
+  minio_bucket: maintidoc
+  minio_secure: false
 
 retrieval:
   reranker: base # none | base | finetuned

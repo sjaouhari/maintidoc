@@ -7,12 +7,24 @@ requires-python = "==3.11.*"
 # Exact pins, verified on PyPI when added (see docs/DECISIONS.md D-002).
 dependencies = [
     "matplotlib==3.11.2",
+    "minio==7.2.20",
     "numpy==2.4.6",
     "pillow==13.0.0",
+    "psycopg[binary]==3.3.6",
     "pydantic==2.14.1",
     "pymupdf==2.0",
+    "pytesseract==0.3.13",
     "pyyaml==6.0.3",
+    "qdrant-client==1.19.1",
     "reportlab==5.0.1",
+]
+
+# Real embedding models (sentence-transformers + CPU-only torch). Not needed for the tests,
+# which use the fake embedder: `uv sync --extra ml` to run them locally.
+[project.optional-dependencies]
+ml = [
+    "sentence-transformers[image]==6.2.0",
+    "torch==2.14.1",
 ]
 
 [dependency-groups]
@@ -56,6 +68,14 @@ plugins = ["pydantic.mypy"]
 mypy_path = ["src", "services"]
 packages = ["maintidoc", "mcp_maintenance", "vlm_server"]
 
+# PyMuPDF has partial annotations: its untyped calls are accepted at our call sites.
+untyped_calls_exclude = ["pymupdf"]
+
+[[tool.mypy.overrides]]
+# No type information: pytesseract (no stubs), sentence_transformers (optional `ml` extra).
+module = ["pytesseract", "pytesseract.*", "sentence_transformers", "sentence_transformers.*"]
+ignore_missing_imports = true
+
 [tool.pydantic-mypy]
 init_forbid_extra = true
 init_typed = true
@@ -73,3 +93,16 @@ addopts = [
 markers = [
     "integration: needs the Docker Compose stack (run `make up` first)",
 ]
+filterwarnings = [
+    # Expected in unit tests: Qdrant local mode ignores payload indexes (checked on the server in integration).
+    "ignore:Payload indexes have no effect in the local Qdrant",
+]
+
+# CPU-only torch wheels on every platform (no GPU locally, smaller Docker images).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
