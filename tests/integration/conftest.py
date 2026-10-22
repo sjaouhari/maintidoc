@@ -30,7 +30,7 @@ def _port_open(host: str, port: int) -> bool:
 @pytest.fixture(scope="session")
 def stack_settings() -> Settings:
     _load_dotenv()
-    for name, port in (("Qdrant", 6333), ("PostgreSQL", 5432), ("MinIO", 9000)):
+    for name, port in (("PostgreSQL", 5432), ("MinIO", 9000)):
         if not _port_open("127.0.0.1", port):
             pytest.skip(f"{name} is not reachable on port {port}: run `make up` first")
     return load_settings()

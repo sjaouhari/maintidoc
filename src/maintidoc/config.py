@@ -27,7 +27,6 @@ ENV_OVERRIDES: dict[str, tuple[str, ...]] = {
     "VLM_REMOTE_URL": ("vlm", "remote_base_url"),
     "RERANKER": ("retrieval", "reranker"),
     "LOG_CONTENT": ("security", "log_content"),
-    "QDRANT_URL": ("services", "qdrant_url"),
     "POSTGRES_HOST": ("services", "postgres_host"),
     "MINIO_ENDPOINT": ("services", "minio_endpoint"),
 }
@@ -94,7 +93,6 @@ class IngestionSettings(_Section):
 
 
 class ServicesSettings(_Section):
-    qdrant_url: str
     postgres_host: str
     postgres_port: int = Field(gt=0)
     postgres_db: str

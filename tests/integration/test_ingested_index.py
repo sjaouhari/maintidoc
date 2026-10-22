@@ -3,11 +3,17 @@
 import json
 
 import pytest
-from qdrant_client import QdrantClient
 
 from maintidoc.config import REPO_ROOT, Settings
-from maintidoc.storage.metadata import PostgresMetadataStore, postgres_conninfo
-from maintidoc.storage.vectors import INDEXED_FIELDS, VectorIndex
+from maintidoc.ingestion.embedders import (
+    IMAGE_DIM,
+    TEXT_DIM,
+    FakeImageEmbedder,
+    FakeTextEmbedder,
+    llama_embed_models,
+)
+from maintidoc.storage.metadata import PostgresMetadataStore, postgres_conninfo, postgres_params
+from maintidoc.storage.vectors import VectorIndex
 
 pytestmark = pytest.mark.integration
 INDEX_MANIFEST = REPO_ROOT / "data" / "index" / "index_manifest.json"
@@ -28,13 +34,15 @@ def test_index_manifest_matches_the_stores(
     manifest = json.loads(INDEX_MANIFEST.read_text(encoding="utf-8"))
     assert manifest["index_version"] == metadata.get_state("index_version")
     assert manifest["ocr"] == "TesseractOcr"
-    index = VectorIndex(QdrantClient(url=stack_settings.services.qdrant_url))
+    index = VectorIndex.postgres(  # the fake embedders are only used to open the tables
+        postgres_params(stack_settings),
+        llama_embed_models(FakeTextEmbedder(), FakeImageEmbedder()),
+        {"text": TEXT_DIM, "visual": IMAGE_DIM},
+    )
     assert manifest["collections"] == {
-        "text_chunks": index.count(index.text_collection),
-        "visual_elements": index.count(index.visual_collection),
+        "text_chunks": index.count("text"),
+        "visual_elements": index.count("visual"),
     }
-    for collection in (index.text_collection, index.visual_collection):
-        assert set(INDEXED_FIELDS) <= set(index.client.get_collection(collection).payload_schema)
     assert len(metadata.documents()) == 38
 
 

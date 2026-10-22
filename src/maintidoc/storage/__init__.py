@@ -1,1 +1,1 @@
-"""Persistence: files (S3 / MinIO), element metadata (PostgreSQL) and vectors (Qdrant)."""
+"""Persistence: files (MinIO), element metadata (PostgreSQL), vectors (PGVector via LlamaIndex)."""

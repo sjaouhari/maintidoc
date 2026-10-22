@@ -19,7 +19,6 @@ dependencies = [
     "pymupdf==2.0",
     "pytesseract==0.3.13",
     "pyyaml==6.0.3",
-    "qdrant-client==1.19.1",
     "reportlab==5.0.1",
     "uvicorn==0.54.0",
 ]

@@ -5,12 +5,11 @@ from typing import Any
 
 import pytest
 from PIL import Image
-from qdrant_client import QdrantClient
 
 from maintidoc.auth.users import DEMO_USERS
 from maintidoc.config import RetrievalSettings, load_settings
 from maintidoc.evaluation.retrieval_queries import TEMPLATES, build_queries
-from maintidoc.ingestion.embedders import FakeImageEmbedder, FakeTextEmbedder
+from maintidoc.ingestion.embedders import FakeImageEmbedder, FakeTextEmbedder, llama_embed_models
 from maintidoc.ingestion.extract import ExtractionSettings
 from maintidoc.ingestion.ocr import NoOcr
 from maintidoc.ingestion.pipeline import Models, Stores, ingest_corpus
@@ -23,22 +22,26 @@ from maintidoc.storage.vectors import VectorIndex
 BASE = load_settings(environ={}).retrieval
 
 
+def empty_index() -> VectorIndex:
+    return VectorIndex.memory(llama_embed_models(FakeTextEmbedder(), FakeImageEmbedder()))
+
+
 @pytest.fixture()
-def client(small_corpus: Path) -> QdrantClient:
-    qdrant = QdrantClient(":memory:")
-    stores = Stores(MemoryObjectStore(), MemoryMetadataStore(), VectorIndex(qdrant))
+def client(small_corpus: Path) -> VectorIndex:
+    vectors = empty_index()
+    stores = Stores(MemoryObjectStore(), MemoryMetadataStore(), vectors)
     models = Models(FakeTextEmbedder(), FakeImageEmbedder(), NoOcr())
     ingest_corpus(
         small_corpus, ExtractionSettings(), 1, models, stores, small_corpus / "index_manifest.json"
     )
-    return qdrant
+    return vectors
 
 
-def retriever(client: QdrantClient, settings: RetrievalSettings = BASE) -> Retriever:
+def retriever(client: VectorIndex, settings: RetrievalSettings = BASE) -> Retriever:
     return Retriever(client, FakeTextEmbedder(), FakeImageEmbedder(), LexicalReranker(), settings)
 
 
-def test_pump_question_finds_the_pump_guide(client: QdrantClient) -> None:
+def test_pump_question_finds_the_pump_guide(client: VectorIndex) -> None:
     query = EvidenceQuery(
         "Que signifie le voyant TEMP orange allumé ?", DEMO_USERS["tech.pompes"], "PC-200"
     )
@@ -51,7 +54,7 @@ def test_pump_question_finds_the_pump_guide(client: QdrantClient) -> None:
     )
 
 
-def test_results_respect_the_user_groups(client: QdrantClient) -> None:
+def test_results_respect_the_user_groups(client: VectorIndex) -> None:
     query = EvidenceQuery("voyant TEMP orange disjoncteur schéma", DEMO_USERS["tech.compresseurs"])
     evidence = retriever(client).find_evidence(query)
     for candidate in evidence.ranked:
@@ -60,7 +63,7 @@ def test_results_respect_the_user_groups(client: QdrantClient) -> None:
     assert evidence.used_superseded
 
 
-def test_high_threshold_means_insufficient_evidence(client: QdrantClient) -> None:
+def test_high_threshold_means_insufficient_evidence(client: VectorIndex) -> None:
     strict = BASE.model_copy(update={"rerank_threshold": 1.01})
     query = EvidenceQuery(
         "Que signifie le voyant TEMP orange ?", DEMO_USERS["tech.pompes"], "PC-200"
@@ -68,14 +71,14 @@ def test_high_threshold_means_insufficient_evidence(client: QdrantClient) -> Non
     assert retriever(client, strict).find_evidence(query).insufficient
 
 
-def test_photo_adds_an_image_search(client: QdrantClient) -> None:
+def test_photo_adds_an_image_search(client: VectorIndex) -> None:
     photo = Image.new("RGB", (320, 240), (200, 200, 200))
     with_photo = EvidenceQuery("voyant TEMP", DEMO_USERS["tech.pompes"], "PC-200", photo=photo)
     _, candidates = retriever(client).collect(with_photo)
     assert any(c.is_visual for c in candidates)
 
 
-def test_no_reranker_keeps_the_fusion_order(client: QdrantClient) -> None:
+def test_no_reranker_keeps_the_fusion_order(client: VectorIndex) -> None:
     r = Retriever(client, FakeTextEmbedder(), FakeImageEmbedder(), NoReranker(), BASE)
     query_text, candidates = r.collect(EvidenceQuery("alarme A01", DEMO_USERS["tech.pompes"]))
     assert r.rerank(query_text, candidates) == candidates
@@ -97,7 +100,7 @@ def test_superseded_element_is_dropped_when_the_current_version_ranks_higher() -
         candidate("v2", "depannage_cv75", "current", 0.9),
         candidate("v1", "depannage_cv75", "superseded", 0.8),
     ]
-    evidence = Retriever(QdrantClient(":memory:"), None, None, None, BASE).select("q", ranked)
+    evidence = Retriever(empty_index(), None, None, None, BASE).select("q", ranked)
     assert [c.chunk_id for c in evidence.texts] == ["v2"] and not evidence.used_superseded
 
 
@@ -106,7 +109,7 @@ def test_superseded_element_is_kept_and_flagged_when_it_ranks_first() -> None:
         candidate("v1", "depannage_cv75", "superseded", 0.9),
         candidate("v2", "depannage_cv75", "current", 0.4),
     ]
-    evidence = Retriever(QdrantClient(":memory:"), None, None, None, BASE).select("q", ranked)
+    evidence = Retriever(empty_index(), None, None, None, BASE).select("q", ranked)
     assert [c.chunk_id for c in evidence.texts] == ["v1", "v2"] and evidence.used_superseded
 
 

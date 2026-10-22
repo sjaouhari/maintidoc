@@ -1,17 +1,32 @@
 """The single function allowed to read the vector index. It always applies the access filter.
 
-Hard rule 2: `access_groups` must intersect the user's groups for every point returned. A
-security test fails if any other module calls a Qdrant read method (tests/security).
+Hard rule 2: `access_groups` must contain one of the user's groups for every node returned.
+A security test fails if any other module calls a LlamaIndex read method (tests/security).
+
+The filter is flat (two `ANY` conditions joined by AND) because the in-memory LlamaIndex store
+used in tests refuses nested filters. PGVectorStore writes filter values into its SQL text, so
+every value is re-validated against a strict pattern before any query (DECISIONS D-035).
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any
 
-from qdrant_client import QdrantClient, models
+from llama_index.core.schema import QueryBundle
+from llama_index.core.vector_stores import (
+    FilterCondition,
+    FilterOperator,
+    MetadataFilter,
+    MetadataFilters,
+)
 
-from maintidoc.schemas import User
+from maintidoc.schemas import EQUIPMENT_MODEL_PATTERN, GROUP_PATTERN, User
+from maintidoc.storage.vectors import ALL_MODELS, Kind, VectorIndex
+
+_GROUP_RE = re.compile(GROUP_PATTERN)
+_MODEL_RE = re.compile(EQUIPMENT_MODEL_PATTERN)
 
 
 class AccessDeniedError(Exception):
@@ -22,51 +37,54 @@ class AccessDeniedError(Exception):
 class Hit:
     chunk_id: str
     score: float
-    payload: dict[str, Any]
+    payload: dict[str, Any]  # node metadata + "text"
 
 
-def access_filter(user: User, equipment_models: list[str] | None = None) -> models.Filter:
+def access_filters(user: User, equipment_models: list[str] | None = None) -> MetadataFilters:
     """Groups filter (always) and, when the nameplate gave the model, a model filter.
 
-    The model filter keeps documents that cover no model (general safety, lockout procedure).
+    The model filter keeps documents that cover no model (general safety, lockout procedure):
+    their `model_scope` is [ALL_MODELS].
     """
     if not user.groups:
         raise AccessDeniedError("utilisateur sans groupe d'accès")
-    must: list[Any] = [
-        models.FieldCondition(key="access_groups", match=models.MatchAny(any=list(user.groups)))
+    groups = list(user.groups)
+    models_ = list(equipment_models or [])
+    if not all(_GROUP_RE.fullmatch(g) for g in groups) or not all(
+        _MODEL_RE.fullmatch(m) for m in models_
+    ):
+        raise ValueError("invalid group or model in the access filter")
+    filters: list[MetadataFilter | MetadataFilters] = [
+        MetadataFilter(key="access_groups", operator=FilterOperator.ANY, value=groups)
     ]
-    if equipment_models:
-        must.append(
-            models.Filter(
-                should=[
-                    models.FieldCondition(
-                        key="equipment_models", match=models.MatchAny(any=equipment_models)
-                    ),
-                    models.IsEmptyCondition(is_empty=models.PayloadField(key="equipment_models")),
-                ]
+    if models_:
+        filters.append(
+            MetadataFilter(
+                key="model_scope", operator=FilterOperator.ANY, value=[*models_, ALL_MODELS]
             )
         )
-    return models.Filter(must=must)
+    return MetadataFilters(filters=filters, condition=FilterCondition.AND)
 
 
 def search(
-    client: QdrantClient,
-    collection: str,
+    index: VectorIndex,
+    kind: Kind,
     vector: list[float],
     user: User,
     limit: int,
     models: list[str] | None = None,
 ) -> list[Hit]:
-    response = client.query_points(
-        collection,
-        query=vector,
-        query_filter=access_filter(user, models),
-        limit=limit,
-        with_payload=True,
+    retriever = index.index(kind).as_retriever(
+        similarity_top_k=limit, filters=access_filters(user, models)
     )
+    results = retriever.retrieve(QueryBundle(query_str="", embedding=vector))
     hits = [
-        Hit(str((p.payload or {})["chunk_id"]), float(p.score), dict(p.payload or {}))
-        for p in response.points
+        Hit(
+            str(r.node.metadata["chunk_id"]),
+            float(r.score or 0.0),
+            {**r.node.metadata, "text": r.node.get_content()},
+        )
+        for r in results
     ]
-    # Defense in depth: never return a point outside the user's groups, even if the filter changed.
+    # Defense in depth: never return a node outside the user's groups, even if the filter changed.
     return [h for h in hits if set(h.payload.get("access_groups", [])) & set(user.groups)]

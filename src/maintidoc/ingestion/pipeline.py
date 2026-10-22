@@ -1,8 +1,10 @@
-"""Ingestion pipeline: PDF -> elements -> files (MinIO), metadata (PostgreSQL), vectors (Qdrant).
+"""Ingestion pipeline: PDF -> LlamaIndex documents -> files (MinIO), metadata (PostgreSQL),
+vectors (PGVector through LlamaIndex).
 
-Idempotent: a document whose checksum is unchanged and whose vectors are present is skipped;
-a changed document is deleted then re-inserted; a document gone from the index is removed.
-Changing an embedder or the extraction rules (the "configuration") rebuilds everything.
+Idempotent: a document whose checksum is unchanged is skipped (its metadata record is written
+last, so a crash leaves no record and the document is ingested again); a changed document is
+deleted then re-inserted; a document gone from the index is removed. Changing an embedder or the
+extraction rules (the "configuration") rebuilds everything.
 Only `docs_index.yaml` (document-level metadata) is read: never the ground-truth manifest.
 """
 
@@ -16,19 +18,16 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from llama_index.core.schema import Document
 from PIL import Image
 
 from maintidoc.ingestion.embedders import ImageEmbedder, TextEmbedder
-from maintidoc.ingestion.extract import (
-    ExtractedElement,
-    ExtractionSettings,
-    OcrEngine,
-    extract_document,
-)
+from maintidoc.ingestion.extract import ExtractionSettings, OcrEngine
+from maintidoc.ingestion.reader import MaintiDocPDFReader, image_bytes
 from maintidoc.schemas import Chunk, ElementRef
 from maintidoc.storage.metadata import DocumentRecord, MetadataStore
 from maintidoc.storage.objects import ObjectStore
-from maintidoc.storage.vectors import IndexedPoint, VectorIndex, chunk_payload
+from maintidoc.storage.vectors import VectorIndex, make_node
 
 TEXT_TYPES = ("paragraph", "table", "figure")  # searched by text (figures through caption + OCR)
 VISUAL_TYPES = ("page", "figure")  # searched by image
@@ -68,40 +67,35 @@ def index_version(config: str, documents: list[dict[str, Any]]) -> str:
     return _sha16({"config": config, "corpus": corpus})
 
 
-def image_key(doc: dict[str, Any], element: ExtractedElement) -> str | None:
-    folder = {"page": "pages", "figure": "figures"}.get(element.element_type)
-    return (
-        None
-        if folder is None
-        else f"{folder}/{doc['document_id']}/{doc['version']}/{element.element_id}.png"
+def image_key(doc: dict[str, Any], element_type: str, element_id: str) -> str | None:
+    folder = {"page": "pages", "figure": "figures"}.get(element_type)
+    if folder is None:
+        return None
+    return f"{folder}/{doc['document_id']}/{doc['version']}/{element_id}.png"
+
+
+def build_chunk(doc: dict[str, Any], element: Document) -> Chunk:
+    """One validated chunk from a LlamaIndex document produced by the reader."""
+    meta = element.metadata
+    ref = ElementRef(
+        document_id=doc["document_id"],
+        document_version=doc["version"],
+        page=meta["page"],
+        element_id=meta["element_id"],
     )
-
-
-def build_chunks(doc: dict[str, Any], elements: list[ExtractedElement]) -> list[Chunk]:
-    chunks = []
-    for element in elements:
-        ref = ElementRef(
-            document_id=doc["document_id"],
-            document_version=doc["version"],
-            page=element.page,
-            element_id=element.element_id,
-        )
-        chunks.append(
-            Chunk(
-                chunk_id=Chunk.make_id(ref),
-                ref=ref,
-                title=element.title or doc["title"],
-                element_type=element.element_type,
-                equipment_family=doc["family"],
-                equipment_models=doc["models"],
-                access_groups=doc["access_groups"],
-                doc_status=doc["status"],
-                text=element.text,
-                image_key=image_key(doc, element),
-                source=element.source,
-            )
-        )
-    return chunks
+    return Chunk(
+        chunk_id=Chunk.make_id(ref),
+        ref=ref,
+        title=meta["title"] or doc["title"],
+        element_type=meta["element_type"],
+        equipment_family=doc["family"],
+        equipment_models=doc["models"],
+        access_groups=doc["access_groups"],
+        doc_status=doc["status"],
+        text=element.text,
+        image_key=image_key(doc, meta["element_type"], meta["element_id"]),
+        source=meta["source"],
+    )
 
 
 @dataclass(frozen=True)
@@ -134,11 +128,15 @@ def index_text(
     models: Models,
     stores: Stores,
 ) -> PendingDocument:
-    """Phase 1: extract, store the files, replace the document's text vectors."""
+    """Phase 1: read with LlamaIndex, store the files, replace the document's text vectors."""
     pdf_path = corpus_dir / doc["file"]
-    elements = extract_document(pdf_path, extraction, models.ocr)
-    chunks = build_chunks(doc, elements)
-    images = {e.element_id: e.image_png for e in elements if e.image_png is not None}
+    elements = MaintiDocPDFReader(extraction, models.ocr).load_data(pdf_path)
+    chunks = [build_chunk(doc, element) for element in elements]
+    images = {
+        chunk.ref.element_id: png
+        for chunk, element in zip(chunks, elements, strict=True)
+        if (png := image_bytes(element)) is not None
+    }
 
     stores.objects.put(f"pdfs/{pdf_path.name}", pdf_path.read_bytes(), "application/pdf")
     for chunk in chunks:
@@ -151,10 +149,10 @@ def index_text(
     text_chunks = [c for c in chunks if c.element_type in TEXT_TYPES and c.text.strip()]
     text_vectors = models.text.embed_texts([f"{doc['title']}\n{c.text}" for c in text_chunks])
     stores.vectors.delete_document(doc["document_id"], doc["version"])
-    stores.vectors.upsert(
-        stores.vectors.text_collection,
+    stores.vectors.add(
+        "text",
         [
-            IndexedPoint(c.chunk_id, v, chunk_payload(c, doc["title"]))
+            make_node(c, doc["title"], v, "text")
             for c, v in zip(text_chunks, text_vectors, strict=True)
         ],
     )
@@ -170,10 +168,10 @@ def index_visuals(pending: PendingDocument, models: Models, stores: Stores) -> N
     visual_vectors = models.image.embed_images(
         [Image.open(io.BytesIO(images[c.ref.element_id])) for c in visual_chunks]
     )
-    stores.vectors.upsert(
-        stores.vectors.visual_collection,
+    stores.vectors.add(
+        "visual",
         [
-            IndexedPoint(c.chunk_id, v, chunk_payload(c, doc["title"]))
+            make_node(c, doc["title"], v, "visual")
             for c, v in zip(visual_chunks, visual_vectors, strict=True)
         ],
     )
@@ -207,10 +205,8 @@ def ingest_corpus(
     stores.metadata.ensure_schema()
     config = config_hash(extraction, chunking_version, models.text, models.image)
     if stores.metadata.get_state("config_hash") != config:
-        stores.vectors.recreate(models.text.dim, models.image.dim)
+        stores.vectors.clear()
         stores.metadata.clear()
-    else:
-        stores.vectors.ensure(models.text.dim, models.image.dim)
 
     wanted = {(d["document_id"], d["version"]) for d in documents}
     removed = [key for key in stores.metadata.documents() if key not in wanted]
@@ -223,8 +219,7 @@ def ingest_corpus(
     for doc in documents:
         key = (doc["document_id"], doc["version"])
         label = f"{key[0]}@{key[1]}"
-        unchanged = stores.metadata.document_sha(*key) == doc["sha256"]
-        if unchanged and stores.vectors.count_document(*key) > 0:
+        if stores.metadata.document_sha(*key) == doc["sha256"]:
             skipped.append(label)
             continue
         pending.append(index_text(doc, corpus_dir, extraction, models, stores))
@@ -247,8 +242,8 @@ def ingest_corpus(
         indexed=indexed,
         skipped=skipped,
         removed=[f"{d}@{v}" for d, v in removed],
-        text_points=stores.vectors.count(stores.vectors.text_collection),
-        visual_points=stores.vectors.count(stores.vectors.visual_collection),
+        text_points=stores.vectors.count("text"),
+        visual_points=stores.vectors.count("visual"),
     )
     write_index_manifest(
         manifest_path, result, config, extraction, chunking_version, models, documents
@@ -273,6 +268,7 @@ def write_index_manifest(
         "chunking_version": chunking_version,
         "extraction": asdict(extraction),
         "ocr": type(models.ocr).__name__,
+        "vector_store": "pgvector (LlamaIndex)",
         "collections": {"text_chunks": result.text_points, "visual_elements": result.visual_points},
         "documents": [
             {"document_id": d["document_id"], "version": d["version"], "sha256": d["sha256"]}

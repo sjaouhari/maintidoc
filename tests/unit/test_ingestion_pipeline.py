@@ -1,20 +1,19 @@
-"""P3: the ingestion pipeline with in-memory stores, Qdrant local mode and fake embedders."""
+"""The ingestion pipeline with in-memory stores (LlamaIndex SimpleVectorStore), fake embedders."""
 
 import json
 from pathlib import Path
 from typing import Any
-from unittest import mock
 
 import yaml
 from PIL import Image
-from qdrant_client import QdrantClient, models
 
-from maintidoc.ingestion.embedders import FakeImageEmbedder, FakeTextEmbedder
+from maintidoc.ingestion.embedders import FakeImageEmbedder, FakeTextEmbedder, llama_embed_models
 from maintidoc.ingestion.extract import ExtractionSettings
 from maintidoc.ingestion.pipeline import Models, Stores, ingest_corpus
+from maintidoc.ingestion.reader import MaintiDocPDFReader, image_bytes
 from maintidoc.storage.metadata import MemoryMetadataStore
 from maintidoc.storage.objects import MemoryObjectStore
-from maintidoc.storage.vectors import INDEXED_FIELDS, VectorIndex
+from maintidoc.storage.vectors import ALL_MODELS, Kind, VectorIndex
 
 
 class FakeOcr:
@@ -26,19 +25,37 @@ class FakeOcr:
 
 
 def make_stores() -> Stores:
-    return Stores(MemoryObjectStore(), MemoryMetadataStore(), VectorIndex(QdrantClient(":memory:")))
+    embed = llama_embed_models(FakeTextEmbedder(), FakeImageEmbedder())
+    return Stores(MemoryObjectStore(), MemoryMetadataStore(), VectorIndex.memory(embed))
 
 
-def run(corpus_dir: Path, stores: Stores, text_dim: int = 1024) -> Any:
-    models_ = Models(FakeTextEmbedder(text_dim), FakeImageEmbedder(), FakeOcr())
+def run(corpus_dir: Path, stores: Stores, text_embedder: FakeTextEmbedder | None = None) -> Any:
+    models_ = Models(text_embedder or FakeTextEmbedder(), FakeImageEmbedder(), FakeOcr())
     return ingest_corpus(
         corpus_dir, ExtractionSettings(), 1, models_, stores, corpus_dir / "index_manifest.json"
     )
 
 
-def payloads(stores: Stores, collection: str) -> list[dict[str, Any]]:
-    points, _ = stores.vectors.client.scroll(collection, limit=10_000, with_payload=True)
-    return [p.payload or {} for p in points]
+def stored(stores: Stores, kind: Kind) -> list[dict[str, Any]]:
+    """Metadata of every node stored in a collection (the in-memory docstore keeps the nodes)."""
+    docs = stores.vectors.index(kind).docstore.docs.values()
+    return [{**d.metadata, "_class": type(d).__name__} for d in docs]
+
+
+def test_reader_returns_llamaindex_documents(corpus: Path) -> None:
+    reader = MaintiDocPDFReader(ExtractionSettings(), FakeOcr())
+    documents = reader.load_data(
+        corpus / "pdfs" / "manuel_pc200_v3.0.pdf", {"document_id": "manuel_pc200"}
+    )
+    kinds = {type(d).__name__ for d in documents}
+    assert kinds == {"Document", "ImageDocument"}
+    figure = next(d for d in documents if d.metadata["element_type"] == "figure")
+    png = image_bytes(figure)
+    assert png is not None and png.startswith(b"\x89PNG")
+    assert all(d.metadata["document_id"] == "manuel_pc200" for d in documents)
+    assert (
+        image_bytes(next(d for d in documents if d.metadata["element_type"] == "paragraph")) is None
+    )
 
 
 def test_ingestion_fills_the_three_stores(
@@ -49,12 +66,16 @@ def test_ingestion_fills_the_three_stores(
     assert sorted(result.indexed) == sorted(f"{d}@{v}" for d, v in small_subset)
     assert result.text_points > 0 and result.visual_points > 0
 
-    text = payloads(stores, stores.vectors.text_collection)
-    visual = payloads(stores, stores.vectors.visual_collection)
+    text, visual = stored(stores, "text"), stored(stores, "visual")
+    assert len(text) == result.text_points and len(visual) == result.visual_points
     assert {p["element_type"] for p in text} == {"paragraph", "table", "figure"}
     assert {p["element_type"] for p in visual} == {"page", "figure"}
+    assert {p["_class"] for p in text} == {"TextNode"} and {p["_class"] for p in visual} == {
+        "ImageNode"
+    }
     elec = [p for p in text if p["document_id"] == "schema_elec_cv55"]
     assert elec and all(p["access_groups"] == ["habilitation_electrique"] for p in elec)
+    assert all(p["model_scope"] == ["CV-55"] for p in elec)
     superseded = [p for p in text if p["document_id"] == "depannage_cv75"]
     assert superseded and all(p["doc_status"] == "superseded" for p in superseded)
 
@@ -81,20 +102,19 @@ def test_ingestion_fills_the_three_stores(
     }
 
 
-def test_payload_indexes_are_created() -> None:
-    client = QdrantClient(":memory:")
-    with mock.patch.object(
-        client, "create_payload_index", wraps=client.create_payload_index
-    ) as spy:
-        VectorIndex(client).recreate(8, 4)
-    fields = {(c.args[0], c.args[1]) for c in spy.call_args_list}
-    for collection in ("text_chunks", "visual_elements"):
-        for field in ("access_groups", "equipment_models", "doc_status"):
-            assert (collection, field) in fields
-    assert all(
-        c.kwargs["field_schema"] == models.PayloadSchemaType.KEYWORD for c in spy.call_args_list
+def test_general_documents_get_the_all_models_scope(corpus: Path, tmp_path: Path) -> None:
+    index = yaml.safe_load((corpus / "docs_index.yaml").read_text(encoding="utf-8"))
+    index["documents"] = [d for d in index["documents"] if d["document_id"] == "consignation"]
+    (tmp_path / "pdfs").mkdir()
+    (tmp_path / "pdfs" / Path(index["documents"][0]["file"]).name).write_bytes(
+        (corpus / index["documents"][0]["file"]).read_bytes()
     )
-    assert len(spy.call_args_list) == 2 * len(INDEXED_FIELDS)
+    (tmp_path / "docs_index.yaml").write_text(
+        yaml.safe_dump(index, allow_unicode=True), encoding="utf-8"
+    )
+    stores = make_stores()
+    run(tmp_path, stores)
+    assert {tuple(p["model_scope"]) for p in stored(stores, "text")} == {(ALL_MODELS,)}
 
 
 def test_second_run_is_idempotent(small_corpus: Path, small_subset: list[tuple[str, str]]) -> None:
@@ -119,25 +139,35 @@ def test_changed_and_removed_documents(
     index["documents"][0]["sha256"] = "0" * 64  # the first document "changed"
     removed = index["documents"].pop()  # the last one is gone
     index_path.write_text(yaml.safe_dump(index, allow_unicode=True), encoding="utf-8")
+    removed_nodes = sum(
+        1 for p in stored(stores, "text") if p["document_id"] == removed["document_id"]
+    )
 
     second = run(small_corpus, stores)
     changed = index["documents"][0]
     assert second.indexed == [f"{changed['document_id']}@{changed['version']}"]
     assert second.removed == [f"{removed['document_id']}@{removed['version']}"]
-    assert stores.vectors.count_document(removed["document_id"], removed["version"]) == 0
+    assert not [p for p in stored(stores, "text") if p["document_id"] == removed["document_id"]]
     assert stores.metadata.document_sha(removed["document_id"], removed["version"]) is None
+    # The changed document was replaced (not duplicated), the removed one is gone.
+    assert removed_nodes > 0 and second.text_points == first.text_points - removed_nodes
     assert second.index_version != first.index_version
+
+
+class RenamedText(FakeTextEmbedder):
+    def __init__(self) -> None:
+        super().__init__()
+        self.name = "fake-text-v2"
 
 
 def test_new_embedder_rebuilds_everything(
     small_corpus: Path, small_subset: list[tuple[str, str]]
 ) -> None:
     stores = make_stores()
-    run(small_corpus, stores)
-    rebuilt = run(small_corpus, stores, text_dim=256)
+    first = run(small_corpus, stores)
+    rebuilt = run(small_corpus, stores, RenamedText())
     assert len(rebuilt.indexed) == len(small_subset)
-    info = stores.vectors.client.get_collection(stores.vectors.text_collection)
-    assert info.config.params.vectors.size == 256  # type: ignore[union-attr]
+    assert rebuilt.text_points == first.text_points  # replaced, not duplicated
 
 
 class RecordingText(FakeTextEmbedder):

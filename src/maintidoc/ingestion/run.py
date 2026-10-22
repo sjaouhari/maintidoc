@@ -1,17 +1,15 @@
-"""`make ingest`: index the generated corpus into MinIO, PostgreSQL and Qdrant."""
+"""`make ingest`: index the generated corpus into MinIO, PostgreSQL and PGVector (LlamaIndex)."""
 
 from __future__ import annotations
 
 import argparse
 
-from qdrant_client import QdrantClient
-
 from maintidoc.config import REPO_ROOT, get_settings
-from maintidoc.ingestion.embedders import make_embedders
+from maintidoc.ingestion.embedders import IMAGE_DIM, TEXT_DIM, llama_embed_models, make_embedders
 from maintidoc.ingestion.extract import ExtractionSettings
 from maintidoc.ingestion.ocr import NoOcr, make_ocr
 from maintidoc.ingestion.pipeline import Models, Stores, ingest_corpus
-from maintidoc.storage.metadata import PostgresMetadataStore, postgres_conninfo
+from maintidoc.storage.metadata import PostgresMetadataStore, postgres_conninfo, postgres_params
 from maintidoc.storage.objects import make_object_store
 from maintidoc.storage.vectors import VectorIndex
 
@@ -20,7 +18,7 @@ INDEX_MANIFEST = REPO_ROOT / "data" / "index" / "index_manifest.json"
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Indexe le corpus généré (MinIO, PostgreSQL, Qdrant)."
+        description="Indexe le corpus généré (MinIO, PostgreSQL, PGVector)."
     )
     parser.add_argument(
         "--no-ocr",
@@ -48,7 +46,11 @@ def main(argv: list[str] | None = None) -> int:
     stores = Stores(
         objects=make_object_store(settings),
         metadata=PostgresMetadataStore(postgres_conninfo(settings)),
-        vectors=VectorIndex(QdrantClient(url=settings.services.qdrant_url)),
+        vectors=VectorIndex.postgres(
+            postgres_params(settings),
+            llama_embed_models(text_embedder, image_embedder),
+            {"text": TEXT_DIM, "visual": IMAGE_DIM},
+        ),
     )
     result = ingest_corpus(
         REPO_ROOT / settings.corpus.output_dir,

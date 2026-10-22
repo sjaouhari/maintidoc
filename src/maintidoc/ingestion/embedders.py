@@ -14,9 +14,11 @@ import gc
 import math
 import re
 import zlib
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
+from llama_index.core.base.embeddings.base import BaseEmbedding
 from PIL import Image
+from pydantic import PrivateAttr
 
 from maintidoc.config import ModelRef, Settings
 from maintidoc.text import normalize_for_match
@@ -169,3 +171,39 @@ def make_embedders(settings: Settings) -> tuple[TextEmbedder, ImageEmbedder]:
     return SentenceTransformerTextEmbedder(models.text_embedder), ClipEmbedder(
         models.clip_image, models.clip_text
     )
+
+
+class _EmbedsTexts(Protocol):
+    name: str
+
+    def embed_texts(self, texts: list[str]) -> list[list[float]]: ...
+
+
+class LlamaIndexEmbedding(BaseEmbedding):
+    """Our embedder seen by LlamaIndex (BGE-M3, the CLIP text side, or a fake).
+
+    Given explicitly to every LlamaIndex index, so LlamaIndex never falls back to its default
+    (OpenAI) embedding model. Ingestion and search pass precomputed vectors, so it is rarely
+    called.
+    """
+
+    _embedder: _EmbedsTexts = PrivateAttr()
+
+    def __init__(self, embedder: _EmbedsTexts) -> None:
+        super().__init__(model_name=embedder.name)
+        self._embedder = embedder
+
+    def _get_text_embedding(self, text: str) -> list[float]:
+        return self._embedder.embed_texts([text])[0]
+
+    def _get_query_embedding(self, query: str) -> list[float]:
+        return self._get_text_embedding(query)
+
+    async def _aget_query_embedding(self, query: str) -> list[float]:
+        return self._get_text_embedding(query)
+
+
+def llama_embed_models(
+    text: TextEmbedder, image: ImageEmbedder
+) -> dict[Literal["text", "visual"], BaseEmbedding]:
+    return {"text": LlamaIndexEmbedding(text), "visual": LlamaIndexEmbedding(image)}

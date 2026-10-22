@@ -253,12 +253,17 @@ class PostgresMetadataStore:
             conn.execute("DELETE FROM documents")
 
 
-def postgres_conninfo(settings: Settings) -> str:
+def postgres_params(settings: Settings) -> dict[str, Any]:
+    """Connection parameters (the password is read from the environment at call time)."""
     s = settings.services
-    return make_conninfo(
-        host=s.postgres_host,
-        port=s.postgres_port,
-        dbname=s.postgres_db,
-        user=s.postgres_user,
-        password=get_secret("POSTGRES_PASSWORD").get_secret_value(),
-    )
+    return {
+        "host": s.postgres_host,
+        "port": s.postgres_port,
+        "dbname": s.postgres_db,
+        "user": s.postgres_user,
+        "password": get_secret("POSTGRES_PASSWORD").get_secret_value(),
+    }
+
+
+def postgres_conninfo(settings: Settings) -> str:
+    return make_conninfo(**postgres_params(settings))

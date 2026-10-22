@@ -51,7 +51,6 @@ ingestion:
 # 127.0.0.1 rather than localhost: on Windows, localhost tries IPv6 first and every connection
 # then waits ~2 s, because Docker publishes the ports on IPv4 only.
 services:
-  qdrant_url: http://127.0.0.1:6333
   postgres_host: 127.0.0.1
   postgres_port: 5432
   postgres_db: maintidoc

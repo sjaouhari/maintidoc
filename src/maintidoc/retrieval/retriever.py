@@ -2,7 +2,8 @@
 
 1. Candidates (top 20 each, always through the access-filtered `search`):
    BGE-M3 dense on `text_chunks`, CLIP text -> image and, with a photo, CLIP image -> image on
-   `visual_elements`; hard filter on the model when the nameplate gave it.
+   `visual_elements` (LlamaIndex indexes over PGVector); hard filter on the model when the
+   nameplate gave it.
 2. Reciprocal Rank Fusion (k = 60), top 30.
 3. Rerank; drop what scores under the threshold calibrated on the validation split.
 4. A superseded element is kept only if no element of the current version of the same document
@@ -20,7 +21,6 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 
 from PIL import Image
-from qdrant_client import QdrantClient
 
 from maintidoc.config import RetrievalSettings
 from maintidoc.ingestion.embedders import ImageEmbedder, TextEmbedder
@@ -29,7 +29,7 @@ from maintidoc.retrieval.query import build_query
 from maintidoc.retrieval.rerank import Reranker
 from maintidoc.retrieval.search import Hit, search
 from maintidoc.schemas import Chunk, ElementRef, Indicator, User
-from maintidoc.storage.vectors import TEXT_COLLECTION, VISUAL_COLLECTION
+from maintidoc.storage.vectors import VectorIndex
 
 TEXT_TYPES = ("paragraph", "table")
 VISUAL_TYPES = ("figure", "page")
@@ -105,21 +105,18 @@ class Evidence:
 class Retriever:
     def __init__(
         self,
-        client: QdrantClient,
+        index: VectorIndex,
         text_embedder: TextEmbedder | None,
         image_embedder: ImageEmbedder | None,
         reranker: Reranker | None,
         settings: RetrievalSettings,
-        prefix: str = "",
     ) -> None:
-        self.client, self.settings = client, settings
+        self.index, self.settings = index, settings
         self.text_embedder, self.image_embedder, self.reranker = (
             text_embedder,
             image_embedder,
             reranker,
         )
-        self.text_collection = prefix + TEXT_COLLECTION
-        self.visual_collection = prefix + VISUAL_COLLECTION
 
     def collect(self, query: EvidenceQuery) -> tuple[str, list[Candidate]]:
         """Steps 1 and 2: the three candidate lists, fused."""
@@ -130,16 +127,16 @@ class Retriever:
         k = self.settings.candidates_per_retriever
         lists: list[list[Hit]] = [
             search(
-                self.client,
-                self.text_collection,
+                self.index,
+                "text",
                 self.text_embedder.embed_texts([query_text])[0],
                 query.user,
                 k,
                 models,
             ),
             search(
-                self.client,
-                self.visual_collection,
+                self.index,
+                "visual",
                 self.image_embedder.embed_texts([query_text])[0],
                 query.user,
                 k,
@@ -149,8 +146,8 @@ class Retriever:
         if query.photo is not None:
             lists.append(
                 search(
-                    self.client,
-                    self.visual_collection,
+                    self.index,
+                    "visual",
                     self.image_embedder.embed_images([query.photo])[0],
                     query.user,
                     k,
