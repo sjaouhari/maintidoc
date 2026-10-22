@@ -48,13 +48,15 @@ ingestion:
   chunking_version: 1 # bump when the element extraction rules change
 
 # Hosts as seen from the laptop; inside Docker Compose the env overrides point to the services.
+# 127.0.0.1 rather than localhost: on Windows, localhost tries IPv6 first and every connection
+# then waits ~2 s, because Docker publishes the ports on IPv4 only.
 services:
-  qdrant_url: http://localhost:6333
-  postgres_host: localhost
+  qdrant_url: http://127.0.0.1:6333
+  postgres_host: 127.0.0.1
   postgres_port: 5432
   postgres_db: maintidoc
   postgres_user: maintidoc
-  minio_endpoint: localhost:9000
+  minio_endpoint: 127.0.0.1:9000
   minio_bucket: maintidoc
   minio_secure: false
 

@@ -58,14 +58,14 @@ load and validate; unit tests run with sockets blocked.
 
 ## P3 — Ingestion
 
-- [ ] `docker-compose.yml` with qdrant, postgres, minio + healthchecks (modest memory)
-- [ ] PyMuPDF elements: `page_{n}`, `para_{page}_{n}` (merged by heading), `table_{page}_{n}` (Markdown),
+- [x] `docker-compose.yml` with qdrant, postgres, minio + healthchecks (modest memory)
+- [x] PyMuPDF elements: `page_{n}`, `para_{page}_{n}` (merged by heading), `table_{page}_{n}` (Markdown),
       `figure_{page}_{n}` (crop + caption + OCR text)
-- [ ] OCR fallback (< 50 chars → Tesseract `fra` 300 dpi, `source="ocr"`) works on the scanned doc
-- [ ] MinIO (originals, pages, figures), Postgres (metadata), Qdrant `text_chunks` + `visual_elements`
+- [x] OCR fallback (< 50 chars → Tesseract `fra` 300 dpi, `source="ocr"`) works on the scanned doc
+- [x] MinIO (originals, pages, figures), Postgres (metadata), Qdrant `text_chunks` + `visual_elements`
       with payload indexes on `access_groups`, `equipment_models`, `doc_status`
-- [ ] `index_manifest.json` with `index_version`; idempotent re-run; `EMBEDDER=fake`
-- [ ] Tests (unit + integration)
+- [x] `index_manifest.json` with `index_version`; idempotent re-run; `EMBEDDER=fake`
+- [x] Tests (unit + integration)
 
 ## P4 — Retrieval
 

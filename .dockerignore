@@ -1,0 +1,15 @@
+.git
+.venv
+.env
+.env.*
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+data
+eval/reports
+mlruns
+notebooks
+docs
+tests
+.arena

@@ -5,20 +5,22 @@
 UV ?= uv
 COMPOSE ?= docker compose
 EVAL_ARGS ?= --backend mock --reranker base --split val
+RETRIEVAL_ARGS ?= --split val --rerankers none base
 
 .DEFAULT_GOAL := help
-.PHONY: help sync up down corpus ingest test test-security test-integration lint format eval rollback
+.PHONY: help sync up down corpus ingest eval-retrieval test test-security test-integration lint format eval rollback
 
 help:
 	$(info make sync              install the pinned Python environment)
 	$(info make up / make down    start / stop the Docker Compose stack)
 	$(info make corpus            generate the synthetic corpus (PDFs, photos, manifest))
-	$(info make ingest            index the corpus (Qdrant, Postgres, MinIO))
+	$(info make ingest            index the corpus in Docker (Qdrant, Postgres, MinIO))
 	$(info make test              unit + security tests, no network)
 	$(info make test-security     security tests only)
 	$(info make test-integration  tests that need the compose stack)
 	$(info make lint              ruff + mypy)
 	$(info make format            auto-format and fix lint issues)
+	$(info make eval-retrieval    retrieval metrics in Docker, options in RETRIEVAL_ARGS)
 	$(info make eval              run the evaluation, options in EVAL_ARGS)
 	$(info make rollback TAG=x    redeploy the images tagged x)
 
@@ -35,7 +37,10 @@ corpus:
 	$(UV) run python -m maintidoc.corpus.generate
 
 ingest:
-	$(UV) run python -m maintidoc.ingestion.run
+	$(COMPOSE) --profile jobs run --rm --build app
+
+eval-retrieval:
+	$(COMPOSE) --profile jobs run --rm app python -m maintidoc.evaluation.retrieval_eval $(RETRIEVAL_ARGS)
 
 test:
 	$(UV) run pytest -m "not integration"

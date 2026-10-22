@@ -256,3 +256,152 @@ interprétations d'un point ambigu du cahier des charges sont marquées **[inter
   acceptable pour une démonstration locale non exposée, à signaler dans la fiche de limites. Si l'image
   disparaissait, le repli prévu est RustFS (Apache-2.0, compatible S3) : une ligne à changer dans Docker
   Compose.
+
+## D-022 — Règles d'extraction des éléments (P3, 2026-10-22)
+
+- **Contexte.** L'ingestion doit retrouver exactement les éléments que le générateur a placés (D-016).
+- **Décision.** Analyse ligne par ligne (et non par bloc, car PyMuPDF peut fusionner un titre et son
+  paragraphe) : une ligne en gras d'au moins 11,5 pt ouvre une section ; les marges haute et basse
+  (55 pt) sont ignorées. Tableaux : `find_tables(use_layout=False)` (tableaux à filets : la détection par
+  traits suffit et évite le modèle de mise en page, six fois plus lent) ; le texte de chaque cellule est
+  relu avec l'extraction de texte classique limitée à la cellule, car `Table.extract()` supprimait les
+  espaces entre les mots. Figures : images incrustées, sauf celles qui couvrent plus de 80 % de la page
+  (fond d'un scan) ; légende « Figure n – » rattachée à la figure au-dessus, texte lu par OCR ajouté.
+  Une page de moins de 50 caractères passe par Tesseract (`fra`, 300 dpi) et ses éléments sont marqués
+  `source="ocr"`.
+- **Conséquence.** Vérifié sur les 37 PDF avec couche texte : mêmes identifiants que le générateur pour
+  tous les éléments, et chaque valeur du manifeste présente dans son élément.
+
+## D-023 — Ce qui est indexé, et comment (P3)
+
+- **Décision.** `text_chunks` (BGE-M3, 1 024 dimensions) reçoit les paragraphes, les tableaux et les
+  figures (par leur légende et leur texte OCR, ce que demande le cahier des charges §4.2 étape 4).
+  `visual_elements` (CLIP, 512 dimensions) reçoit les images des pages et des figures. Le texte encodé est
+  précédé du titre du document (« Guide de dépannage – Pompe centrifuge PC-200 ») : une section d'alarme
+  ne cite pas toujours le modèle, et les négatifs difficiles ont un texte presque identique. Le texte
+  stocké et cité reste celui de l'élément.
+- **Conséquence.** Le filtre par modèle (plaque lisible) reste la protection principale contre la
+  confusion entre modèles ; le titre du document aide quand la plaque est illisible.
+
+## D-024 — Idempotence et `index_version` (P3)
+
+- **Décision.** Identifiants de points Qdrant stables (UUID dérivé de `document@version#élément`).
+  Un document dont l'empreinte n'a pas changé et dont les vecteurs sont présents est ignoré ; un document
+  modifié est supprimé puis réinséré ; un document retiré de l'index est effacé. Un changement de
+  « configuration » (encodeurs, paramètres d'extraction, `chunking_version`) reconstruit tout.
+  `index_version` = hachage (empreintes des PDF + identifiants et révisions des modèles + paramètres de
+  découpage). PostgreSQL est la source de vérité de l'état ; `data/index/index_manifest.json` en garde
+  une trace lisible. L'ingestion ne lit que `docs_index.yaml` (métadonnées documentaires), jamais le
+  manifeste de vérité terrain.
+- **Conséquence.** Relancer `make ingest` ne refait que ce qui a changé.
+
+## D-025 — Couche de stockage (P3)
+
+- **Décision.** Client `minio` (Python, typé, API S3 pure) ; tables PostgreSQL `documents`,
+  `elements` et `index_state` ; chaque magasin a un double en mémoire pour les tests unitaires. Le module
+  Qdrant de l'ingestion ne sait qu'**écrire** : la recherche passera uniquement par la fonction de la
+  phase P4 qui applique toujours le filtre d'accès.
+- **Conséquence.** Aucun chemin de code ne peut interroger l'index sans filtre d'accès (test en P4).
+
+## D-026 — Ingestion dans Docker, environnement du poste (P3)
+
+- **Contexte.** Tesseract n'est pas installé sur le poste ; 13,8 Go de RAM, 7,2 Go alloués à Docker.
+- **Décision.** `make ingest` exécute l'ingestion dans un conteneur (`docker/app.Dockerfile` : Python
+  3.11, Tesseract + données françaises, torch CPU depuis l'index PyTorch CPU, utilisateur non root). Les
+  modèles sont téléchargés une fois dans un volume. Les vrais encodeurs sont dans l'extra optionnel `ml`
+  (`uv sync --extra ml`), absent des tests et de la CI. Ports publiés sur 127.0.0.1 uniquement. Les
+  adresses par défaut sont `127.0.0.1` et non `localhost` : sous Windows, `localhost` tente d'abord IPv6
+  et chaque connexion attendait environ 2 s (mesuré : 2,03 s contre 0,00 s). Le conteneur d'ingestion
+  est limité à 5 Go (BGE-M3 + deux modèles CLIP en mémoire), l'infrastructure à 512–768 Mo par service.
+- **Conséquence.** Le test OCR réel s'exécute sur l'index construit par `make ingest`.
+
+## D-027 — Tests d'intégration isolés (P3)
+
+- **Décision.** Les tests d'intégration écrivent dans des noms dédiés (collections `test_*`, schéma
+  PostgreSQL `maintidoc_test`, compartiment `maintidoc-test`) et ne touchent jamais l'index réel. Ils sont
+  ignorés automatiquement si la pile n'est pas démarrée.
+
+## D-028 — Recherche : choix de conception (P4, 2026-10-22)
+
+- **Filtre d'accès unique.** `retrieval/search.py` est la seule fonction qui lit Qdrant ; elle ajoute
+  toujours `access_groups ∈ groupes de l'utilisateur` et refuse un utilisateur sans groupe. Un test de
+  sécurité analyse le code (AST) et échoue si un autre module appelle une méthode de lecture du client
+  Qdrant (`query_points`, `scroll`, `retrieve`, `facet`…, liste vérifiée dans qdrant-client 1.19.1).
+- **Filtre de modèle.** Quand la plaque donne le modèle, on garde ce modèle **et** les documents qui ne
+  concernent aucun modèle (sécurité générale, consignation), sinon la procédure de consignation
+  disparaîtrait des réponses.
+- **Documents remplacés.** Un élément d'une version remplacée n'est gardé que si aucun élément de la
+  version en vigueur du même document n'est classé devant lui ; il est alors signalé. Ainsi la v1.0 de
+  `depannage_cv75` sert pour l'alarme A07 (absente de la v2.0) mais pas pour le seuil de température.
+- **Sélection.** 6 éléments textuels (paragraphes, tableaux) et au plus 2 images (figures ou pages),
+  transmises au VLM.
+- **Sans reranker** (`reranker: none`), l'ordre de la fusion RRF est conservé et aucun seuil n'est
+  appliqué : l'abstention repose alors sur la génération et la vérification.
+
+## D-029 — Évaluation de la recherche (P4)
+
+- **Requêtes.** Générées depuis le manifeste pour les modèles de l'ensemble évalué : alarmes,
+  intervalles et paramètres de procédure, caractéristiques, schéma électrique (posées par
+  `resp.maintenance`), panneau. Chaque ensemble a sa propre formulation : celle de test n'est jamais celle
+  d'entraînement. Des requêtes sans réponse possible (hors périmètre, ou documents inaccessibles à
+  l'utilisateur) servent à calibrer le seuil.
+- **Pertinence graduée.** Élément exact = 2, autre élément de la même page = 1 (nDCG@5) ; Recall@5 et
+  MRR@10 sur les éléments exacts.
+- **Deux conditions** : avec filtre de modèle (plaque lisible) et sans.
+- **Seuil.** Valeur sur le score du premier résultat qui maximise l'exactitude équilibrée entre
+  « répondre » (requêtes dont le premier résultat est exact) et « s'abstenir » (requêtes sans réponse),
+  sur l'ensemble de validation uniquement.
+- **Mémoire.** Deux passes : candidats avec les encodeurs chargés, puis chaque reranker seul, pour ne
+  jamais dépasser la mémoire allouée à Docker.
+
+## D-030 — Serveur VLM distant : conditions d'utilisation et repli (P5, 2026-10-22)
+
+- **Contexte.** Le plan prévoit d'exposer le serveur VLM de Kaggle par un tunnel et demande de
+  vérifier d'abord les conditions des plateformes.
+- **Constat.** La FAQ de Google Colab interdit, sur tous les environnements, les « services web sans
+  rapport avec le calcul interactif » et la « connexion à des proxys distants » : pas de tunnel sur Colab.
+  Les pages des conditions de Kaggle (kaggle.com/terms, kaggle.com/aup) n'ont pas pu être lues
+  automatiquement (rendu JavaScript) ; aucune interdiction explicite des tunnels n'a été trouvée. Les
+  extraits disponibles limitent l'usage à un cadre personnel et non commercial et prévoient la suspension
+  du compte en cas d'usage abusif des GPU.
+- **Décision.** Deux modes dans `notebooks/kaggle_vlm_server.ipynb` : **A**, tunnel Cloudflare
+  temporaire (sans compte), réservé à la démonstration sur Kaggle, après lecture des conditions par
+  l'utilisateur ; **B**, repli sans tunnel : tout s'exécute dans le notebook (évaluation en lot avec le
+  backend `transformers`). `cloudflared` est figé (2026.10.3, Apache-2.0) et son empreinte SHA-256 est
+  vérifiée avant exécution. La clé API est lue dans les secrets Kaggle, jamais écrite dans le notebook.
+- **Conséquence.** Le choix final du mode appartient à l'utilisateur (point de contrôle C).
+
+## D-031 — Client HTTP : httpx2 (P5)
+
+- **Contexte.** Starlette 1.9 (utilisé par FastAPI 0.158) déclare `httpx` obsolète pour son client de
+  test et recommande `httpx2`, la continuation maintenue de httpx (même auteur d'origine, désormais sous
+  l'organisation Pydantic, avec des correctifs de sécurité). httpx 0.28.1 n'a plus évolué depuis
+  décembre 2024.
+- **Décision.** Notre code HTTP (client VLM distant, garde de sortie réseau) utilise `httpx2` 2.16.0 ;
+  `httpx` reste seulement une dépendance indirecte de qdrant-client.
+
+## D-032 — Couche VLM (P5)
+
+- **Décision.** Une interface `VLMBackend` et trois implémentations : `mock` (réponses scriptées par
+  prompt, valeurs par défaut conformes au schéma), `transformers` (Qwen 4 bits en local sur Kaggle),
+  `remote` (API compatible OpenAI, images en PNG base64). Chaque backend vérifie les limites avant
+  l'appel (3 images, côté 1 024 px, `max_new_tokens`, taille du prompt). Les fichiers envoyés sont
+  contrôlés par leurs premiers octets (PNG ou JPEG), leur taille (5 Mo) et leur nombre de pixels
+  (protection contre les « bombes de décompression »), puis redimensionnés. Sortie JSON : extraction,
+  validation Pydantic, une seule réparation, les deux appels comptant dans le budget de 6 appels. Le
+  serveur Kaggle (`services/vlm_server/server.py`) n'importe rien de `maintidoc` : le notebook le recopie
+  tel quel, et un test échoue si la copie diffère.
+
+## D-033 — Mémoire : un seul modèle à la fois pendant l'ingestion (P3, 2026-10-22)
+
+- **Contexte.** Première ingestion réelle interrompue : le poste a redémarré pendant le chargement des
+  modèles. Le conteneur gardait BGE-M3 et les deux modèles CLIP en mémoire en même temps (environ
+  4,5 Go dans une limite de 5 Go), sur un poste de 13,8 Go dont 3,3 Go libres avant le démarrage de
+  Docker. La cause exacte du redémarrage n'est pas établie, mais la pression mémoire est plausible.
+- **Décision.** Les modèles réels se chargent au premier usage et sont libérés explicitement
+  (`release()`). L'ingestion se fait en deux phases : le texte de tous les documents avec BGE-M3, puis,
+  BGE-M3 libéré, les images avec CLIP. Les deux encodeurs de CLIP (images, texte) se chargent séparément :
+  une recherche sans photo ne charge jamais l'encodeur d'images. Taille de lot ramenée à 8. Le conteneur
+  d'ingestion est limité à 4 Go. Un test vérifie l'ordre (texte, libération, puis images).
+- **Conséquence.** Pic mémoire ≈ celui du plus gros modèle (BGE-M3, environ 3 Go) au lieu de la somme.
+  La même contrainte s'appliquera à l'API (phase P9) : modèles chargés à la demande.

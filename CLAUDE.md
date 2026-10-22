@@ -139,6 +139,10 @@ generated data, weights or `.env`; use real names.
 - Windows 11; PowerShell is the default shell, Git Bash also available. Python 3.11 is uv-managed.
 - GNU make comes from winget (`ezwinports.make`). Makefile recipes must be shell-neutral (work under
   both cmd and sh): call only `uv` / `docker`; no inline `VAR=x cmd`, no `rm -rf`.
-- Docker Desktop must be started manually before `make up`.
-- Tesseract is not installed locally; OCR runs in Docker / CI (see DECISIONS).
+- Docker Desktop must be started manually before `make up` (7.2 GB RAM for its VM; laptop has 13.8 GB).
+- Tesseract is not installed locally: `make ingest` runs in Docker (`docker/app.Dockerfile`); the local
+  pipeline refuses to run without OCR unless `--no-ocr`.
+- Use `127.0.0.1`, not `localhost`: on Windows localhost tries IPv6 first and each connection waits ~2 s.
+- Real embedders need `uv sync --extra ml` (CPU torch); tests and CI use `EMBEDDER=fake` fakes.
+- `.env` (gitignored) holds random local secrets generated from `.env.example`.
 - Settings: `configs/settings.yaml` (no secrets) + env overrides; path override via `MAINTIDOC_SETTINGS`.
