@@ -241,6 +241,19 @@ class AnswerOutput(_Contract):
         return self
 
 
+class ClaimVerdict(_Contract):
+    claim_index: int = Field(ge=0)
+    supported: bool
+    reason: str = Field(default="", max_length=500)
+
+
+class EvidenceCheck(_Contract):
+    """Output of the evidence_check prompt: one verdict per claim of an AnswerOutput."""
+
+    verdicts: list[ClaimVerdict] = Field(default_factory=list)
+    suspicious_instructions: list[str] = Field(default_factory=list)
+
+
 class TicketDraft(_Contract):
     equipment_id: str = Field(pattern=EQUIPMENT_ID_PATTERN)
     title: str = Field(min_length=1, max_length=120)
