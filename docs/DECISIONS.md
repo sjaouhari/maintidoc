@@ -495,3 +495,14 @@ interprétations d'un point ambigu du cahier des charges sont marquées **[inter
 - **Décision.** Ollama expose une API compatible OpenAI : le backend `remote` existant l'utilise sans
   code supplémentaire. Un réglage `vlm.remote_model_name` donne le nom du modèle côté Ollama. Sur le poste
   sans GPU, Ollama reste lent ; il sert surtout sur Kaggle ou une machine équipée.
+
+## D-042 — Pydantic 2.13.5 pour aiogram ; dépendances des versions V1 à V4 (2026-10-22)
+
+- **Contexte.** aiogram 3.31.0 (bot Telegram, D-036) exige `pydantic<2.14` ; le projet épinglait
+  2.14.1. Chaque changement de dépendance impose de reconstruire l'image Docker (4,7 Go).
+- **Décision.** Pydantic ramené à 2.13.5 (dernière 2.13, août 2026) ; aucune fonction de la 2.14 n'est
+  utilisée (248 tests verts). Les dépendances d'exécution des versions V1 à V4 sont ajoutées en une fois,
+  versions vérifiées sur PyPI le 2026-10-22 : langchain-core 1.6.13, langgraph 1.2.16,
+  langgraph-checkpoint-postgres 3.2.0, pyjwt 2.15.1, streamlit 1.66.1, python-multipart 0.0.32,
+  mcp 1.30.0, langchain-mcp-adapters 0.3.2, aiogram 3.31.0. **MCP 1.30.0 et non 2.3.0** :
+  langchain-mcp-adapters 0.3.2 exige `mcp<2.0`, et c'est l'API `mcp.server.fastmcp.FastMCP` du cours.

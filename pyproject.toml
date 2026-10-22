@@ -6,20 +6,29 @@ readme = "README.md"
 requires-python = "==3.11.*"
 # Exact pins, verified on PyPI when added (see docs/DECISIONS.md D-002).
 dependencies = [
+    "aiogram==3.31.0",
     "fastapi==0.158.2",
     "httpx2==2.16.0",
+    "langchain-core==1.6.13",
+    "langchain-mcp-adapters==0.3.2",
+    "langgraph==1.2.16",
+    "langgraph-checkpoint-postgres==3.2.0",
     "llama-index-core==0.14.25",
     "llama-index-vector-stores-postgres==0.9.0",
     "matplotlib==3.11.2",
+    "mcp==1.30.0",
     "minio==7.2.20",
     "numpy==2.4.6",
     "pillow==13.0.0",
     "psycopg[binary]==3.3.6",
-    "pydantic==2.14.1",
+    "pydantic==2.13.5",
+    "pyjwt==2.15.1",
     "pymupdf==2.0",
     "pytesseract==0.3.13",
+    "python-multipart==0.0.32",
     "pyyaml==6.0.3",
     "reportlab==5.0.1",
+    "streamlit==1.66.1",
     "uvicorn==0.54.0",
 ]
 
