@@ -47,3 +47,6 @@ Thumbs.db
 
 # Run folders of the arena skill
 .arena/
+
+# Teacher documents beside the brief: local copies only (D-001, D-034)
+docs/sources/

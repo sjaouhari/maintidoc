@@ -405,3 +405,93 @@ interprétations d'un point ambigu du cahier des charges sont marquées **[inter
   d'ingestion est limité à 4 Go. Un test vérifie l'ordre (texte, libération, puis images).
 - **Conséquence.** Pic mémoire ≈ celui du plus gros modèle (BGE-M3, environ 3 Go) au lieu de la somme.
   La même contrainte s'appliquera à l'API (phase P9) : modèles chargés à la demande.
+
+## D-034 — Nouveaux documents de l'enseignant (2026-10-22)
+
+- **Contexte.** L'enseignant a transmis trois documents, copiés localement dans `docs/sources/` (non
+  versionnés, comme le cahier des charges) : la feuille de route (quatre étapes, livrables L1.1 à L4.7,
+  pondération 20/30/30/20 %), l'activité « Partie I : RAG multimodal agentique » et le support de cours
+  (LangChain, LangGraph, garde-fous, human-in-the-loop, MCP, RAG agentique).
+- **Décision.** Ces documents complètent `docs/brief.pdf`. En cas de divergence, l'utilisateur a choisi le
+  2026-10-22 de suivre les préférences de l'enseignant (décisions D-035 à D-041). Le plan est réorganisé
+  selon les quatre étapes (V1 à V4), chaque version étant démontrable.
+- **Écarts relevés.** Bot Telegram ou Discord (absent du plan initial) ; descriptions textuelles des
+  images ; chargement de PDF dans l'interface ; LlamaIndex + PGVector ; Qwen via Ollama ; RAG agentique
+  où le modèle choisit ses recherches ; chaîne RAG avec LangChain.
+
+## D-035 — LlamaIndex + PGVector à la place de Qdrant [écart] (2026-10-22)
+
+- **Contexte.** L'activité Partie I demande LlamaIndex pour analyser les PDF et PGVector pour stocker les
+  vecteurs ; le cahier des charges et la feuille de route citent Qdrant. Choix de l'utilisateur : suivre
+  l'activité.
+- **Décision.** Qdrant est retiré. LlamaIndex 0.14.25 (MIT) structure l'ingestion et la recherche :
+  un lecteur LlamaIndex propre à MaintiDoc produit des `TextNode` (paragraphes, tableaux, figures par leur
+  légende, leur texte OCR et leur description) et des `ImageNode` (pages, figures) ; les vecteurs vont
+  dans deux tables PGVector (`text_chunks` en 1 024 dimensions, `visual_elements` en 512, index HNSW
+  cosinus) via `llama-index-vector-stores-postgres` 0.9.0 et l'image `pgvector/pgvector`. Le moteur
+  d'analyse reste PyMuPDF (cité par la feuille de route) à l'intérieur du lecteur : il conserve les
+  identifiants d'éléments exacts dont dépendent le manifeste, les citations et l'évaluation ; LlamaParse
+  (service en ligne) est exclu car les documents ne doivent pas quitter la machine. Les tests unitaires
+  utilisent le magasin en mémoire de LlamaIndex (`SimpleVectorStore`) ; PGVector est couvert par les
+  tests d'intégration.
+- **Points de vigilance vérifiés dans le code de PGVectorStore.** (1) Les valeurs des filtres sont
+  insérées dans le SQL par concaténation de chaînes : le filtre d'accès revalide les groupes et les
+  modèles avec des expressions régulières strictes avant toute requête, et un test de sécurité le vérifie.
+  (2) `IS_EMPTY` ne reconnaît qu'une clé absente, pas une liste vide, et le magasin en mémoire refuse les
+  filtres imbriqués : le filtre d'accès est donc à plat, avec un champ `model_scope` (modèles du document,
+  ou `ALL_MODELS` pour les documents généraux).
+- **Conséquence.** Ingestion et recherche réécrites (V1), avec les mêmes garanties (filtre d'accès
+  unique, test de contournement, idempotence). PostgreSQL porte désormais les métadonnées, les vecteurs
+  et, en V3, les checkpoints LangGraph.
+
+## D-036 — Bot Telegram avec aiogram (2026-10-22)
+
+- **Décision.** La feuille de route propose « au choix un bot Telegram (aiogram ou python-telegram-bot)
+  ou Discord (discord.py) » ; l'utilisateur demande de suivre l'enseignant : Telegram, cité en premier,
+  avec aiogram 3.31.0 (MIT, cité en premier, asynchrone comme FastAPI ; python-telegram-bot est LGPL).
+  Mode « long polling » : aucun port exposé. Les comptes Telegram sont liés aux utilisateurs de
+  l'application par un code à usage unique ; toutes les permissions sont vérifiées par l'API, jamais par
+  le bot. L'identifiant Telegram est une donnée personnelle : stocké haché.
+
+## D-037 — RAG agentique : le modèle choisit ses recherches (2026-10-22)
+
+- **Contexte.** L'activité (« sélection d'outils de recherche ») et le cours (retriever comme outil,
+  boucle ReAct, human-in-the-loop) attendent un agent qui choisit ses outils ; la règle initiale du projet
+  réservait toutes les décisions aux nœuds du graphe. Choix de l'utilisateur : suivre l'enseignant.
+- **Décision.** Le modèle choisit parmi des outils en lecture seule (recherche dans le texte, les figures,
+  les tableaux ; en V3 historique et tickets ouverts via MCP), tous liés à l'utilisateur de la session
+  (filtre d'accès appliqué par l'outil, jamais un argument du modèle) et décomptés dans les budgets
+  (6 appels au modèle, 3 appels MCP, 60 s). La création de ticket, seule action à effet de bord, suit le
+  schéma human-in-the-loop du cours : la demande du modèle déclenche `interrupt()`, et le ticket n'est
+  créé qu'après approbation explicite avec un jeton lié à l'utilisateur et au contenu exact, vérifié par
+  le serveur MCP.
+- **Conséquence.** La règle « le modèle n'appelle pas les outils librement » devient : choix limité à des
+  outils de lecture autorisés et budgétés ; aucun effet de bord sans approbation.
+
+## D-038 — Plan réorganisé en quatre versions (2026-10-22)
+
+- **Décision.** Les phases P7 à P14 sont regroupées selon les étapes de l'enseignant : V1 RAG agentique
+  multimodal, V2 fine-tuning, V3 MCP + LangGraph + validation humaine, V4 Telegram, sécurité,
+  déploiement, évaluation. Chaque version livre README, procédure, tests et démonstration. Objectif fixé
+  par l'utilisateur : terminer en avance.
+
+## D-039 — Descriptions textuelles des figures (2026-10-22)
+
+- **Décision.** Chaque figure reçoit une description générée par le VLM (prompt versionné
+  `figure_description_v1`), indexée avec sa légende et son texte OCR. Les descriptions sont calculées une
+  fois (Kaggle ou Ollama), mises en cache par empreinte d'image et révision du modèle ; le VLM simulé en
+  produit une déterministe pour les tests. Une description générée est marquée comme telle : une
+  affirmation qui s'appuie dessus cite la figure, jamais la description comme source documentaire.
+
+## D-040 — Chargement de PDF dans l'interface (révise D-009) (2026-10-22)
+
+- **Décision.** L'activité demande le chargement d'un PDF dans Streamlit. Seul le rôle responsable peut
+  charger un document ; il choisit les groupes d'accès. Limites : taille, nombre de pages, format vérifié
+  par les premiers octets. Le document chargé est une donnée non fiable comme les autres (instructions
+  ignorées, canaris contrôlés) ; il passe par la même ingestion.
+
+## D-041 — Qwen via Ollama (2026-10-22)
+
+- **Décision.** Ollama expose une API compatible OpenAI : le backend `remote` existant l'utilise sans
+  code supplémentaire. Un réglage `vlm.remote_model_name` donne le nom du modèle côté Ollama. Sur le poste
+  sans GPU, Ollama reste lent ; il sert surtout sur Kaggle ou une machine équipée.
