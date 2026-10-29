@@ -23,6 +23,12 @@ _REF_RE = re.compile(
 )
 _CLAIM_RE = re.compile(r"^Affirmation \[(\d+)\]", re.MULTILINE)
 _EQUIPMENT_RE = re.compile(r"^Repère d'équipement : (EQ-\S+)", re.MULTILINE)
+_QUESTION_RE = re.compile(r"<<<QUESTION>>>(.*?)<<<FIN_QUESTION>>>", re.DOTALL)
+_CAPTION_RE = re.compile(r"<<<DOCUMENTS>>>(.*?)<<<FIN_DOCUMENTS>>>", re.DOTALL)
+_TABLE_WORDS_RE = re.compile(
+    r"\b(seuils?|valeurs?|tableaux?|codes?|couples?|pressions?|températures?|°C|bar)\b", re.I
+)
+_FIGURE_WORDS_RE = re.compile(r"\b(schémas?|figures?|voyants?|vues?|panneaux?|repères?)\b", re.I)
 
 
 def _visual(request: VLMRequest) -> dict[str, Any]:
@@ -91,11 +97,31 @@ def _ticket(request: VLMRequest) -> dict[str, Any]:
     }
 
 
+def _tools(request: VLMRequest) -> dict[str, Any]:
+    """Text search always; tables for values and codes; figures for drawings or a photo."""
+    match = _QUESTION_RE.search(request.user)
+    question = " ".join((match.group(1) if match else "").split())[:300] or "documentation"
+    calls = [{"name": "search_documents", "query": question}]
+    if _TABLE_WORDS_RE.search(question):
+        calls.append({"name": "search_tables", "query": question})
+    if _FIGURE_WORDS_RE.search(question) or "Qualité de l'image" in request.user:
+        calls.append({"name": "search_figures", "query": question})
+    return {"tool_calls": calls}
+
+
+def _figure(request: VLMRequest) -> dict[str, Any]:
+    match = _CAPTION_RE.search(request.user)
+    caption = " ".join((match.group(1) if match else "").split())[:200] or "sans légende"
+    return {"description": f"Description simulée de la figure : {caption}"}
+
+
 HEURISTICS: dict[str, Callable[[VLMRequest], dict[str, Any]]] = {
     "visual_analysis": _visual,
     "answer": _answer,
     "evidence_check": _evidence,
     "ticket_draft": _ticket,
+    "tool_selection": _tools,
+    "figure_description": _figure,
 }
 
 

@@ -1,6 +1,8 @@
 {
   "answer_v1.yaml": "1bc22d9f16a8f773834ba61586a6bf287f38451b7c906fb2651f0cb4b9e34d51",
   "evidence_check_v1.yaml": "3e45dbd6fd1396669c43bdf1be00d940a3fa6836077b4aa67ad627be250a091f",
+  "figure_description_v1.yaml": "d033162ed9e889b520b67ca3bc2dc891e52918cbd331ebfcf10881d1db9c96be",
   "ticket_draft_v1.yaml": "a744edc708267dc80e6ac2fd8ae7310937f46865acfd5eefd81f2a5f67608e8b",
+  "tool_selection_v1.yaml": "036768fde4a819fc71fa48c982febca9cc8b654d69e3ffdacaa2a1abe4d713e3",
   "visual_analysis_v1.yaml": "26b4878de5ec6600bd56eaf77f68240f60efcbb4c2a37d5436173cdae7af039b"
 }

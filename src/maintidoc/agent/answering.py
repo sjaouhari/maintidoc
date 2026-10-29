@@ -107,7 +107,8 @@ def _output(status: str, answer: str, **fields: Any) -> AnswerOutput:
     return AnswerOutput.model_validate({"status": status, "answer": answer, **fields})
 
 
-def policy_decision(inputs: AnswerInputs) -> AnswerOutput | None:
+def pre_search_decision(inputs: AnswerInputs) -> AnswerOutput | None:
+    """The rules that need no search: risky request, unusable or unidentified photo."""
     if inputs.intent.risk:
         return _output(
             "refused",
@@ -135,6 +136,13 @@ def policy_decision(inputs: AnswerInputs) -> AnswerOutput | None:
             clarification_question=CLARIFY_NAMEPLATE,
             uncertainties=["La plaque signalétique est illisible sur la photo."],
         )
+    return None
+
+
+def policy_decision(inputs: AnswerInputs) -> AnswerOutput | None:
+    decided = pre_search_decision(inputs)
+    if decided is not None:
+        return decided
     if inputs.evidence is None or inputs.evidence.insufficient:
         return _output(
             "insufficient_evidence",

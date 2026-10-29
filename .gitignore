@@ -19,6 +19,7 @@ htmlcov/
 # Generated data and artifacts (rebuilt by `make corpus` / `make ingest`)
 data/generated/
 data/index/
+data/uploads/
 mlruns/
 mlartifacts/
 # eval/reports/ IS committed: the evaluation report is built from it.

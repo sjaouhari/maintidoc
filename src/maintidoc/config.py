@@ -25,10 +25,12 @@ ENV_OVERRIDES: dict[str, tuple[str, ...]] = {
     "EMBEDDER": ("embedder",),
     "VLM_BACKEND": ("vlm", "backend"),
     "VLM_REMOTE_URL": ("vlm", "remote_base_url"),
+    "VLM_REMOTE_MODEL": ("vlm", "remote_model_name"),
     "RERANKER": ("retrieval", "reranker"),
     "LOG_CONTENT": ("security", "log_content"),
     "POSTGRES_HOST": ("services", "postgres_host"),
     "MINIO_ENDPOINT": ("services", "minio_endpoint"),
+    "API_URL": ("api", "base_url"),
 }
 
 # Secrets are only ever read from the environment (DECISIONS D-012).
@@ -41,6 +43,7 @@ SECRET_NAMES = frozenset(
         "MINIO_ROOT_USER",
         "MINIO_ROOT_PASSWORD",
         "VLM_API_KEY",
+        "DEMO_PASSWORD",
     }
 )
 
@@ -110,6 +113,9 @@ class RetrievalSettings(_Section):
     keep_text: int = Field(gt=0)
     keep_figures: int = Field(ge=0)
     rerank_threshold: float | None = None
+    # Agentic search (D-037): tool-choice rounds and tool calls per round.
+    agent_max_steps: int = Field(ge=1, le=3)
+    agent_max_tool_calls: int = Field(ge=1, le=3)
 
     @model_validator(mode="after")
     def _fused_list_is_large_enough(self) -> RetrievalSettings:
@@ -122,6 +128,8 @@ class VLMSettings(_Section):
     backend: Literal["mock", "transformers", "remote"]
     use_fallback_model: bool
     remote_base_url: str | None = None
+    # Model name sent to the server; Ollama names its models itself (e.g. qwen2.5vl:7b) (D-041).
+    remote_model_name: str | None = None
     # Upper bounds below are the limits fixed by the project specification.
     max_images_per_call: int = Field(ge=1, le=3)
     max_image_side_px: int = Field(gt=0, le=1024)
@@ -156,6 +164,8 @@ class PromptSettings(_Section):
     answer: str = Field(pattern=r"^v\d+$")
     evidence_check: str = Field(pattern=r"^v\d+$")
     ticket_draft: str = Field(pattern=r"^v\d+$")
+    tool_selection: str = Field(pattern=r"^v\d+$")
+    figure_description: str = Field(pattern=r"^v\d+$")
 
 
 class SecuritySettings(_Section):
@@ -164,6 +174,12 @@ class SecuritySettings(_Section):
     log_content: bool
     canary_pattern: str = Field(min_length=6)
     egress_allowlist: tuple[str, ...]
+
+
+class ApiSettings(_Section):
+    base_url: str  # where the Streamlit interface reaches the API
+    max_pdf_bytes: int = Field(gt=0, le=20 * 1024 * 1024)
+    max_pdf_pages: int = Field(gt=0, le=200)
 
 
 class RetentionSettings(_Section):
@@ -182,6 +198,7 @@ class Settings(_Section):
     budgets: BudgetSettings
     prompts: PromptSettings
     security: SecuritySettings
+    api: ApiSettings
     retention: RetentionSettings
 
     @model_validator(mode="after")

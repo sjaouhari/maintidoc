@@ -23,6 +23,7 @@ from typing import Any, Literal, Protocol
 import pymupdf
 from PIL import Image
 
+from maintidoc.config import IngestionSettings
 from maintidoc.schemas import ElementType
 
 CAPTION_RE = re.compile(r"^(Tableau|Figure)\s+\d+\s*[–-]")
@@ -44,6 +45,16 @@ class ExtractionSettings:
     margin_pt: float = 55.0
     background_ratio: float = 0.8  # share of the page above which an image is a scan background
     render_images: bool = True  # False skips page and figure images (fast tests)
+
+    @classmethod
+    def from_settings(cls, ing: IngestionSettings) -> ExtractionSettings:
+        return cls(
+            ocr_min_chars=ing.ocr_min_chars,
+            ocr_dpi=ing.ocr_dpi,
+            page_dpi=ing.page_dpi,
+            figure_dpi=ing.figure_dpi,
+            margin_pt=ing.margin_pt,
+        )
 
 
 @dataclass(frozen=True)

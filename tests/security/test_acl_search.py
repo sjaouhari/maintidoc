@@ -60,7 +60,12 @@ def node(name: str, groups: list[str], scope: list[str], vector: list[float]) ->
         id_=name,
         text=f"texte {name}",
         embedding=vector,
-        metadata={"chunk_id": name, "access_groups": groups, "model_scope": scope},
+        metadata={
+            "chunk_id": name,
+            "access_groups": groups,
+            "model_scope": scope,
+            "element_type": "paragraph",
+        },
         relationships={NodeRelationship.SOURCE: RelatedNodeInfo(node_id=name)},
     )
 
@@ -127,5 +132,18 @@ def test_filter_values_are_validated_before_any_query(
     groups: list[str], models: list[str] | None
 ) -> None:
     hostile = User.model_construct(user_id="u", display_name="x", role="technicien", groups=groups)
-    with pytest.raises(ValueError, match="invalid group or model"):
+    with pytest.raises(ValueError, match="invalid group, model or element type"):
         access_filters(hostile, models)
+
+
+def test_element_type_values_are_validated_before_any_query() -> None:
+    pumps = user("maint_pompes")
+    with pytest.raises(ValueError, match="invalid group, model or element type"):
+        access_filters(pumps, None, ["table') OR true --"])  # type: ignore[list-item]
+
+
+def test_element_type_filter_keeps_the_group_filter(index: VectorIndex) -> None:
+    pumps = user("maint_pompes")
+    hits = search(index, "text", [1.0, 0.0], pumps, 10, element_types=["paragraph"])
+    assert hits and all(set(h.payload["access_groups"]) & {"maint_pompes"} for h in hits)
+    assert not search(index, "text", [1.0, 0.0], pumps, 10, element_types=["table"])

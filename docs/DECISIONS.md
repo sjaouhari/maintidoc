@@ -506,3 +506,58 @@ interprétations d'un point ambigu du cahier des charges sont marquées **[inter
   langgraph-checkpoint-postgres 3.2.0, pyjwt 2.15.1, streamlit 1.66.1, python-multipart 0.0.32,
   mcp 1.30.0, langchain-mcp-adapters 0.3.2, aiogram 3.31.0. **MCP 1.30.0 et non 2.3.0** :
   langchain-mcp-adapters 0.3.2 exige `mcp<2.0`, et c'est l'API `mcp.server.fastmcp.FastMCP` du cours.
+
+## D-043 — Recherche agentique : choix d'outils par JSON validé, exécution par LangGraph (V1, 2026-10-29)
+
+- **Contexte.** D-037 fixe le principe (le modèle choisit des outils en lecture seule). Nos backends
+  (VLM simulé, serveur Kaggle, Ollama) ne proposent pas tous l'appel d'outils natif d'OpenAI.
+- **Décision.** Le modèle reçoit le prompt versionné `tool_selection_v1` et répond un JSON
+  `{"tool_calls": [{"name", "query"}]}`, validé par Pydantic (`ToolPlan` : trois noms d'outils
+  autorisés, requête de 300 caractères au plus, trois appels au plus). Ce choix devient un `AIMessage`
+  LangChain, et le `ToolNode` de LangGraph exécute les outils (`search_documents`, `search_tables`,
+  `search_figures`), créés pour chaque requête et liés à l'utilisateur par fermeture : leur seul
+  argument est `query`. Graphe : `plan → tools → END`, avec un second tour seulement si toutes les
+  recherches du premier sont vides (au plus 2 tours, 1 à 2 appels au modèle). Sans outil choisi au
+  premier tour, recherche par défaut dans les documents et les figures. La photo est toujours comparée
+  aux figures et pages (CLIP image → image) sans décision du modèle. Les listes obtenues passent par la
+  même fusion RRF, le même reranker et la même sélection que le pipeline fixe ; le reranker note les
+  passages par rapport à la question du technicien, pas aux reformulations du modèle.
+- **Conséquence.** Une question coûte 3 appels au modèle sans photo (choix, réponse, vérification),
+  4 avec photo ; le budget de 6 laisse place à une réparation de JSON. Budget épuisé :
+  `insufficient_evidence`, jamais une réponse non vérifiée. Les règles de refus et de photo
+  inutilisable sont appliquées avant toute recherche (aucun appel au modèle pour une demande à risque).
+
+## D-044 — API V1 : jeton minimal, double contrôle d'accès, une tâche lourde à la fois (2026-10-29)
+
+- **Décision.** Le JWT (HS256, `JWT_SECRET`, 1 h) ne contient que l'identifiant : rôle et groupes sont
+  relus dans la table des utilisateurs à chaque requête. Les trois comptes de démonstration fictifs
+  partagent un mot de passe lu dans l'environnement (`DEMO_PASSWORD`). Avant d'afficher une réponse,
+  l'API revérifie chaque citation dans la table des métadonnées ; une citation inaccessible bloque toute
+  la réponse (HTTP 500, rien n'est montré) et l'incident est journalisé. Un élément absent ou non
+  autorisé donne la même réponse 404, pour ne pas révéler son existence. Les images affichées passent
+  par l'API (contrôle d'accès), jamais par un lien direct vers MinIO. Quota par utilisateur : 60
+  questions par heure glissante (429). Les journaux ne contiennent que des métadonnées (identifiant
+  haché avec `USER_HASH_SALT`, statut, latence, nombre d'appels, secondes GPU). Un verrou ne laisse
+  passer qu'une question ou un chargement à la fois : le portable n'a pas la mémoire pour deux.
+
+## D-045 — Documents chargés : identifiant `televerse_`, ignorés par l'ingestion du corpus (2026-10-29)
+
+- **Décision.** Un PDF chargé par un responsable reçoit l'identifiant `televerse_<titre>` et passe par
+  les mêmes fonctions d'ingestion que le corpus (`ingest_document`). `make ingest` ne supprime pas ces
+  documents, puisqu'ils ne figurent pas dans `docs_index.yaml`. Limites : 15 Mo, 80 pages, format
+  vérifié par les premiers octets (`%PDF-`), PDF chiffré refusé, groupes choisis parmi ceux du
+  responsable, même titre et même version refusés (409). Hors Docker, sans Tesseract, les pages
+  numérisées d'un PDF chargé restent sans texte.
+- **Limite connue.** Un changement de modèle d'embedding reconstruit tout l'index : les documents
+  chargés doivent alors être chargés de nouveau.
+
+## D-046 — Descriptions de figures : seulement avec un VLM réel (V1, 2026-10-29)
+
+- **Décision.** Précise D-039. L'ingestion ne génère des descriptions qu'avec un VLM réel (Kaggle ou
+  Ollama) : le VLM simulé indexerait un texte inventé. La description est ajoutée au texte de la figure
+  après la mention « Description générée par le modèle de vision (non documentaire) », mise en cache
+  par empreinte (image, modèle, version du prompt) dans `data/index/figure_descriptions.json`, et le nom
+  du descripteur entre dans l'empreinte de configuration (changer de modèle réindexe). Un échec du
+  modèle laisse la figure indexée avec sa légende et son OCR. Avec Ollama, le nom du modèle vient de
+  `VLM_REMOTE_MODEL` et la révision est notée « unpinned » : Ollama ne publie pas de révision
+  Hugging Face.

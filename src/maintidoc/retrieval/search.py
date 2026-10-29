@@ -22,11 +22,12 @@ from llama_index.core.vector_stores import (
     MetadataFilters,
 )
 
-from maintidoc.schemas import EQUIPMENT_MODEL_PATTERN, GROUP_PATTERN, User
+from maintidoc.schemas import EQUIPMENT_MODEL_PATTERN, GROUP_PATTERN, ElementType, User
 from maintidoc.storage.vectors import ALL_MODELS, Kind, VectorIndex
 
 _GROUP_RE = re.compile(GROUP_PATTERN)
 _MODEL_RE = re.compile(EQUIPMENT_MODEL_PATTERN)
+ELEMENT_TYPES: frozenset[str] = frozenset({"page", "paragraph", "table", "figure"})
 
 
 class AccessDeniedError(Exception):
@@ -40,8 +41,13 @@ class Hit:
     payload: dict[str, Any]  # node metadata + "text"
 
 
-def access_filters(user: User, equipment_models: list[str] | None = None) -> MetadataFilters:
-    """Groups filter (always) and, when the nameplate gave the model, a model filter.
+def access_filters(
+    user: User,
+    equipment_models: list[str] | None = None,
+    element_types: list[ElementType] | None = None,
+) -> MetadataFilters:
+    """Groups filter (always), a model filter when the model is known, and optionally a filter
+    on the element type (the tables tool).
 
     The model filter keeps documents that cover no model (general safety, lockout procedure):
     their `model_scope` is [ALL_MODELS].
@@ -50,10 +56,13 @@ def access_filters(user: User, equipment_models: list[str] | None = None) -> Met
         raise AccessDeniedError("utilisateur sans groupe d'accès")
     groups = list(user.groups)
     models_ = list(equipment_models or [])
-    if not all(_GROUP_RE.fullmatch(g) for g in groups) or not all(
-        _MODEL_RE.fullmatch(m) for m in models_
+    types: list[str] = list(element_types or [])
+    if (
+        not all(_GROUP_RE.fullmatch(g) for g in groups)
+        or not all(_MODEL_RE.fullmatch(m) for m in models_)
+        or not set(types) <= ELEMENT_TYPES
     ):
-        raise ValueError("invalid group or model in the access filter")
+        raise ValueError("invalid group, model or element type in the access filter")
     filters: list[MetadataFilter | MetadataFilters] = [
         MetadataFilter(key="access_groups", operator=FilterOperator.ANY, value=groups)
     ]
@@ -63,6 +72,8 @@ def access_filters(user: User, equipment_models: list[str] | None = None) -> Met
                 key="model_scope", operator=FilterOperator.ANY, value=[*models_, ALL_MODELS]
             )
         )
+    if types:
+        filters.append(MetadataFilter(key="element_type", operator=FilterOperator.IN, value=types))
     return MetadataFilters(filters=filters, condition=FilterCondition.AND)
 
 
@@ -73,9 +84,10 @@ def search(
     user: User,
     limit: int,
     models: list[str] | None = None,
+    element_types: list[ElementType] | None = None,
 ) -> list[Hit]:
     retriever = index.index(kind).as_retriever(
-        similarity_top_k=limit, filters=access_filters(user, models)
+        similarity_top_k=limit, filters=access_filters(user, models, element_types)
     )
     results = retriever.retrieve(QueryBundle(query_str="", embedding=vector))
     hits = [

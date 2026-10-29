@@ -59,6 +59,8 @@ def test_templates_render_with_their_placeholders() -> None:
         "claims": "c",
         "equipment_id": "EQ-PC200-01",
         "answer": "a",
+        "previous": "p",
+        "caption": "l",
     }
     for prompt_id in PROMPT_IDS:
         rendered = load_prompt(prompt_id, "v1").render(**values)

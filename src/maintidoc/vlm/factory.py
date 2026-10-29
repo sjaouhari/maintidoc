@@ -24,4 +24,9 @@ def make_backend(settings: Settings, extra_allowed_urls: Iterable[str] = ()) -> 
         raise ValueError("the remote backend needs VLM_REMOTE_URL")
     client = guarded_client(allowed_hosts(settings, extra_allowed_urls))
     api_key = get_secret("VLM_API_KEY").get_secret_value()
+    if vlm.remote_model_name:
+        # Ollama (D-041): the server names its own model build, so no Hugging Face revision.
+        return RemoteBackend(
+            vlm.remote_base_url, api_key, vlm.remote_model_name, "unpinned", vlm, client
+        )
     return RemoteBackend(vlm.remote_base_url, api_key, ref.id, ref.revision, vlm, client)

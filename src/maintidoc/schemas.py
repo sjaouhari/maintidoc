@@ -254,6 +254,29 @@ class EvidenceCheck(_Contract):
     suspicious_instructions: list[str] = Field(default_factory=list)
 
 
+ToolName = Literal["search_documents", "search_tables", "search_figures"]
+
+
+class ToolCall(_Contract):
+    """One search chosen by the model. It only names a read-only tool and writes a query: the
+    user, the access groups and the equipment filter come from the session (D-037)."""
+
+    name: ToolName
+    query: str = Field(min_length=1, max_length=300)
+
+
+class ToolPlan(_Contract):
+    """Output of the tool_selection prompt. An empty list means: no search is useful."""
+
+    tool_calls: list[ToolCall] = Field(default_factory=list, max_length=3)
+
+
+class FigureDescription(_Contract):
+    """Output of the figure_description prompt (indexed with the figure, D-039)."""
+
+    description: str = Field(min_length=1, max_length=800)
+
+
 class TicketDraft(_Contract):
     equipment_id: str = Field(pattern=EQUIPMENT_ID_PATTERN)
     title: str = Field(min_length=1, max_length=120)

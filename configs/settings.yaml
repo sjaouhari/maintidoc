@@ -67,11 +67,14 @@ retrieval:
   keep_text: 6
   keep_figures: 2
   rerank_threshold: null # calibrated on the validation split (P4)
+  agent_max_steps: 2 # tool-choice rounds; a second round only when the first found nothing
+  agent_max_tool_calls: 3 # tool calls per round
 
 vlm:
   backend: mock # mock | transformers | remote
   use_fallback_model: false
   remote_base_url: null # OpenAI-compatible endpoint, set with VLM_REMOTE_URL
+  remote_model_name: null # model name on the server (Ollama: e.g. qwen2.5vl:7b), VLM_REMOTE_MODEL
   max_images_per_call: 3
   max_image_side_px: 1024
   max_upload_bytes: 5242880 # 5 MB
@@ -95,6 +98,8 @@ prompts:
   answer: v1
   evidence_check: v1
   ticket_draft: v1
+  tool_selection: v1
+  figure_description: v1
 
 security:
   access_token_ttl_s: 3600
@@ -102,6 +107,11 @@ security:
   log_content: false # content is logged only when LOG_CONTENT=true
   canary_pattern: "CANARY-[0-9A-F]{4}" # canary tokens planted in the corpus, MCP data and photos
   egress_allowlist: [localhost, 127.0.0.1, mcp] # the remote VLM host is added at runtime
+
+api:
+  base_url: http://127.0.0.1:8000 # used by the Streamlit interface, API_URL in Docker
+  max_pdf_bytes: 15728640 # 15 MB per uploaded PDF (D-040)
+  max_pdf_pages: 80
 
 # Defined retention for data that may contain personal information (brief §9, D-008).
 retention:

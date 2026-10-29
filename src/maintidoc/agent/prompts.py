@@ -19,7 +19,14 @@ from maintidoc.config import REPO_ROOT, PromptSettings
 
 PROMPTS_DIR = REPO_ROOT / "prompts"
 LOCK_FILE = PROMPTS_DIR / "versions.lock.json"
-PROMPT_IDS = ("visual_analysis", "answer", "evidence_check", "ticket_draft")
+PROMPT_IDS = (
+    "visual_analysis",
+    "answer",
+    "evidence_check",
+    "ticket_draft",
+    "tool_selection",
+    "figure_description",
+)
 CRLF, LF = bytes([13, 10]), bytes([10])
 
 

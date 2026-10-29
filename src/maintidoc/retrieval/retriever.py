@@ -28,7 +28,7 @@ from maintidoc.retrieval.fusion import reciprocal_rank_fusion
 from maintidoc.retrieval.query import build_query
 from maintidoc.retrieval.rerank import Reranker
 from maintidoc.retrieval.search import Hit, search
-from maintidoc.schemas import Chunk, ElementRef, Indicator, User
+from maintidoc.schemas import Chunk, ElementRef, ElementType, Indicator, User
 from maintidoc.storage.vectors import VectorIndex
 
 TEXT_TYPES = ("paragraph", "table")
@@ -118,50 +118,60 @@ class Retriever:
             reranker,
         )
 
-    def collect(self, query: EvidenceQuery) -> tuple[str, list[Candidate]]:
-        """Steps 1 and 2: the three candidate lists, fused."""
+    def _embedders(self) -> tuple[TextEmbedder, ImageEmbedder]:
         if self.text_embedder is None or self.image_embedder is None:
-            raise RuntimeError("collect() needs the embedders")
-        query_text = build_query(query.question, query.equipment_model, query.indicators)
-        models = [query.equipment_model] if query.equipment_model else None
+            raise RuntimeError("searching needs the embedders")
+        return self.text_embedder, self.image_embedder
+
+    def text_hits(
+        self,
+        query_text: str,
+        user: User,
+        models: list[str] | None,
+        element_types: list[ElementType] | None = None,
+    ) -> list[Hit]:
+        """BGE-M3 dense search on the text passages (optionally tables only)."""
+        text_embedder, _ = self._embedders()
+        vector = text_embedder.embed_texts([query_text])[0]
         k = self.settings.candidates_per_retriever
-        lists: list[list[Hit]] = [
-            search(
-                self.index,
-                "text",
-                self.text_embedder.embed_texts([query_text])[0],
-                query.user,
-                k,
-                models,
-            ),
-            search(
-                self.index,
-                "visual",
-                self.image_embedder.embed_texts([query_text])[0],
-                query.user,
-                k,
-                models,
-            ),
-        ]
-        if query.photo is not None:
-            lists.append(
-                search(
-                    self.index,
-                    "visual",
-                    self.image_embedder.embed_images([query.photo])[0],
-                    query.user,
-                    k,
-                    models,
-                )
-            )
+        return search(self.index, "text", vector, user, k, models, element_types)
+
+    def figure_hits(self, query_text: str, user: User, models: list[str] | None) -> list[Hit]:
+        """CLIP text -> image search on the figures and pages."""
+        _, image_embedder = self._embedders()
+        vector = image_embedder.embed_texts([query_text])[0]
+        k = self.settings.candidates_per_retriever
+        return search(self.index, "visual", vector, user, k, models)
+
+    def photo_hits(self, photo: Image.Image, user: User, models: list[str] | None) -> list[Hit]:
+        """CLIP image -> image search: the technician's photo against the figures and pages."""
+        _, image_embedder = self._embedders()
+        vector = image_embedder.embed_images([photo])[0]
+        k = self.settings.candidates_per_retriever
+        return search(self.index, "visual", vector, user, k, models)
+
+    def fuse(self, lists: list[list[Hit]]) -> list[Candidate]:
+        """Step 2: Reciprocal Rank Fusion of the candidate lists, top 30."""
         payloads = {hit.chunk_id: hit.payload for hits in lists for hit in hits}
         fused = reciprocal_rank_fusion(
             [[h.chunk_id for h in hits] for hits in lists], self.settings.rrf_k
         )
-        return query_text, [
+        return [
             Candidate(cid, payloads[cid], score)
             for cid, score in fused[: self.settings.fused_top_k]
         ]
+
+    def collect(self, query: EvidenceQuery) -> tuple[str, list[Candidate]]:
+        """Steps 1 and 2 with the fixed list of searches (evaluation, and the agent's fallback)."""
+        query_text = build_query(query.question, query.equipment_model, query.indicators)
+        models = [query.equipment_model] if query.equipment_model else None
+        lists = [
+            self.text_hits(query_text, query.user, models),
+            self.figure_hits(query_text, query.user, models),
+        ]
+        if query.photo is not None:
+            lists.append(self.photo_hits(query.photo, query.user, models))
+        return query_text, self.fuse(lists)
 
     def rerank(self, query_text: str, candidates: list[Candidate]) -> list[Candidate]:
         """Step 3 (ordering only): with no reranker, the fusion order is kept."""

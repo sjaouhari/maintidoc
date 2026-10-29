@@ -4,16 +4,29 @@ from __future__ import annotations
 
 import argparse
 
-from maintidoc.config import REPO_ROOT, get_settings
+from maintidoc.agent.prompts import PromptRegistry
+from maintidoc.config import REPO_ROOT, Settings, get_settings
 from maintidoc.ingestion.embedders import IMAGE_DIM, TEXT_DIM, llama_embed_models, make_embedders
 from maintidoc.ingestion.extract import ExtractionSettings
+from maintidoc.ingestion.figures import FigureDescriber
 from maintidoc.ingestion.ocr import NoOcr, make_ocr
 from maintidoc.ingestion.pipeline import Models, Stores, ingest_corpus
 from maintidoc.storage.metadata import PostgresMetadataStore, postgres_conninfo, postgres_params
 from maintidoc.storage.objects import make_object_store
 from maintidoc.storage.vectors import VectorIndex
+from maintidoc.vlm.factory import make_backend
 
 INDEX_MANIFEST = REPO_ROOT / "data" / "index" / "index_manifest.json"
+FIGURE_CACHE = REPO_ROOT / "data" / "index" / "figure_descriptions.json"
+
+
+def make_describer(settings: Settings, enabled: bool) -> FigureDescriber | None:
+    """Figure descriptions need a real VLM (Kaggle or Ollama): the mock would index made-up text."""
+    if not enabled or settings.vlm.backend == "mock":
+        return None
+    return FigureDescriber(
+        make_backend(settings), PromptRegistry(settings.prompts), settings, FIGURE_CACHE
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -24,6 +37,11 @@ def main(argv: list[str] | None = None) -> int:
         "--no-ocr",
         action="store_true",
         help="autoriser l'absence de Tesseract (les pages numérisées resteront sans texte)",
+    )
+    parser.add_argument(
+        "--no-figure-descriptions",
+        action="store_true",
+        help="ne pas générer de descriptions des figures, même avec un VLM réel configuré",
     )
     args = parser.parse_args(argv)
     settings = get_settings()
@@ -36,13 +54,7 @@ def main(argv: list[str] | None = None) -> int:
             "ou passez --no-ocr."
         )
     text_embedder, image_embedder = make_embedders(settings)
-    extraction = ExtractionSettings(
-        ocr_min_chars=ing.ocr_min_chars,
-        ocr_dpi=ing.ocr_dpi,
-        page_dpi=ing.page_dpi,
-        figure_dpi=ing.figure_dpi,
-        margin_pt=ing.margin_pt,
-    )
+    extraction = ExtractionSettings.from_settings(ing)
     stores = Stores(
         objects=make_object_store(settings),
         metadata=PostgresMetadataStore(postgres_conninfo(settings)),
@@ -56,7 +68,12 @@ def main(argv: list[str] | None = None) -> int:
         REPO_ROOT / settings.corpus.output_dir,
         extraction,
         ing.chunking_version,
-        Models(text_embedder, image_embedder, ocr),
+        Models(
+            text_embedder,
+            image_embedder,
+            ocr,
+            make_describer(settings, not args.no_figure_descriptions),
+        ),
         stores,
         INDEX_MANIFEST,
     )

@@ -6,6 +6,8 @@ last, so a crash leaves no record and the document is ingested again); a changed
 deleted then re-inserted; a document gone from the index is removed. Changing an embedder or the
 extraction rules (the "configuration") rebuilds everything.
 Only `docs_index.yaml` (document-level metadata) is read: never the ground-truth manifest.
+Documents uploaded through the API (id prefix `televerse_`, D-040) are not in that index: the
+corpus job leaves them alone, and `ingest_document` indexes them one at a time.
 """
 
 from __future__ import annotations
@@ -23,6 +25,7 @@ from PIL import Image
 
 from maintidoc.ingestion.embedders import ImageEmbedder, TextEmbedder
 from maintidoc.ingestion.extract import ExtractionSettings, OcrEngine
+from maintidoc.ingestion.figures import FigureDescriber, with_description
 from maintidoc.ingestion.reader import MaintiDocPDFReader, image_bytes
 from maintidoc.schemas import Chunk, ElementRef
 from maintidoc.storage.metadata import DocumentRecord, MetadataStore
@@ -31,6 +34,7 @@ from maintidoc.storage.vectors import VectorIndex, make_node
 
 TEXT_TYPES = ("paragraph", "table", "figure")  # searched by text (figures through caption + OCR)
 VISUAL_TYPES = ("page", "figure")  # searched by image
+UPLOAD_PREFIX = "televerse_"  # document ids of the PDFs uploaded through the API
 
 
 @dataclass(frozen=True)
@@ -48,15 +52,14 @@ def _sha16(data: Any) -> str:
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def config_hash(
-    extraction: ExtractionSettings, chunking_version: int, text: TextEmbedder, image: ImageEmbedder
-) -> str:
+def config_hash(extraction: ExtractionSettings, chunking_version: int, models: Models) -> str:
     return _sha16(
         {
             "extraction": asdict(extraction),
             "chunking_version": chunking_version,
-            "text_embedder": text.name,
-            "image_embedder": image.name,
+            "text_embedder": models.text.name,
+            "image_embedder": models.image.name,
+            "figure_describer": models.describer.name if models.describer else "none",
         }
     )
 
@@ -110,6 +113,7 @@ class Models:
     text: TextEmbedder
     image: ImageEmbedder
     ocr: OcrEngine
+    describer: FigureDescriber | None = None  # VLM figure descriptions (D-039); None: skipped
 
 
 @dataclass(frozen=True)
@@ -137,6 +141,20 @@ def index_text(
         for chunk, element in zip(chunks, elements, strict=True)
         if (png := image_bytes(element)) is not None
     }
+    if models.describer is not None:
+        describer = models.describer
+        chunks = [
+            c.model_copy(
+                update={
+                    "text": with_description(
+                        c.text, describer.describe(images[c.ref.element_id], c.text)
+                    )
+                }
+            )
+            if c.element_type == "figure" and c.ref.element_id in images
+            else c
+            for c in chunks
+        ]
 
     stores.objects.put(f"pdfs/{pdf_path.name}", pdf_path.read_bytes(), "application/pdf")
     for chunk in chunks:
@@ -203,13 +221,17 @@ def ingest_corpus(
     index = yaml.safe_load((corpus_dir / "docs_index.yaml").read_text(encoding="utf-8"))
     documents: list[dict[str, Any]] = index["documents"]
     stores.metadata.ensure_schema()
-    config = config_hash(extraction, chunking_version, models.text, models.image)
+    config = config_hash(extraction, chunking_version, models)
     if stores.metadata.get_state("config_hash") != config:
         stores.vectors.clear()
         stores.metadata.clear()
 
     wanted = {(d["document_id"], d["version"]) for d in documents}
-    removed = [key for key in stores.metadata.documents() if key not in wanted]
+    removed = [
+        key
+        for key in stores.metadata.documents()
+        if key not in wanted and not key[0].startswith(UPLOAD_PREFIX)
+    ]
     for document_id, version in removed:
         stores.vectors.delete_document(document_id, version)
         stores.metadata.delete_document(document_id, version)
@@ -228,6 +250,8 @@ def ingest_corpus(
     for item in pending:
         index_visuals(item, models, stores)
     models.image.release()
+    if models.describer is not None:
+        models.describer.save()
 
     version = index_version(config, documents)
     for state_key, value in (
@@ -251,6 +275,23 @@ def ingest_corpus(
     return result
 
 
+def ingest_document(
+    doc: dict[str, Any],
+    pdf_dir: Path,
+    extraction: ExtractionSettings,
+    models: Models,
+    stores: Stores,
+) -> int:
+    """Index one uploaded document (D-040) with the same steps as the corpus; returns the number
+    of elements. The models stay loaded: the API keeps answering questions."""
+    pending = index_text(doc, pdf_dir, extraction, models, stores)
+    index_visuals(pending, models, stores)
+    previous = stores.metadata.get_state("index_version") or ""
+    added = f"{doc['document_id']}@{doc['version']}:{doc['sha256']}"
+    stores.metadata.set_state("index_version", _sha16({"previous": previous, "added": added}))
+    return len(pending.chunks)
+
+
 def write_index_manifest(
     path: Path,
     result: IngestionResult,
@@ -268,6 +309,7 @@ def write_index_manifest(
         "chunking_version": chunking_version,
         "extraction": asdict(extraction),
         "ocr": type(models.ocr).__name__,
+        "figure_describer": models.describer.name if models.describer else None,
         "vector_store": "pgvector (LlamaIndex)",
         "collections": {"text_chunks": result.text_points, "visual_elements": result.visual_points},
         "documents": [
