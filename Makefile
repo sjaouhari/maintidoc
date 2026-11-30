@@ -8,13 +8,14 @@ EVAL_ARGS ?= --backend mock --reranker base --split val
 RETRIEVAL_ARGS ?= --split val --rerankers none base
 
 .DEFAULT_GOAL := help
-.PHONY: help sync up down corpus ingest eval-retrieval test test-security test-integration lint format eval rollback
+.PHONY: help sync up down app corpus ingest eval-retrieval test test-security test-integration lint format eval rollback
 
 help:
 	$(info make sync              install the pinned Python environment)
 	$(info make up / make down    start / stop the Docker Compose stack)
+	$(info make app               stack + API (port 8000) + Streamlit interface (port 8501))
 	$(info make corpus            generate the synthetic corpus (PDFs, photos, manifest))
-	$(info make ingest            index the corpus in Docker (Qdrant, Postgres, MinIO))
+	$(info make ingest            index the corpus in Docker (PGVector, Postgres, MinIO))
 	$(info make test              unit + security tests, no network)
 	$(info make test-security     security tests only)
 	$(info make test-integration  tests that need the compose stack)
@@ -31,7 +32,10 @@ up:
 	$(COMPOSE) up -d --wait
 
 down:
-	$(COMPOSE) down
+	$(COMPOSE) --profile app --profile jobs down
+
+app:
+	$(COMPOSE) --profile app up -d --wait
 
 corpus:
 	$(UV) run python -m maintidoc.corpus.generate

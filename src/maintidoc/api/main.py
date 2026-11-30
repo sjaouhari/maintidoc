@@ -70,6 +70,20 @@ def build_services(settings: Settings) -> Services:
     )
 
 
+def warm_up(services: Services) -> None:
+    """Load the search models before the first question: loading takes tens of seconds on a CPU
+    and must not count in the 60 s budget of a request. (The CLIP image encoder loads with the
+    first photo.)"""
+    retriever = services.assistant.retriever
+    if retriever.text_embedder is not None and retriever.image_embedder is not None:
+        retriever.text_embedder.embed_texts(["démarrage"])
+        retriever.image_embedder.embed_texts(["démarrage"])
+    if retriever.reranker is not None:
+        retriever.reranker.score("démarrage", ["démarrage"])
+
+
 def create_production_app() -> FastAPI:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-    return create_app(build_services(get_settings()))
+    services = build_services(get_settings())
+    warm_up(services)
+    return create_app(services)

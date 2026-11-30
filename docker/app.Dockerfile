@@ -1,4 +1,4 @@
-# MaintiDoc application image (ingestion now; API, UI and evaluation later).
+# MaintiDoc application image: ingestion and evaluation jobs, API, Streamlit interface.
 # CPU-only torch, Tesseract with French data for the OCR fallback, non-root user.
 FROM python:3.11.14-slim-bookworm
 
@@ -24,6 +24,7 @@ RUN uv sync --frozen --no-dev --extra ml --no-install-project
 COPY --chown=app:app src ./src
 COPY --chown=app:app services ./services
 COPY --chown=app:app configs ./configs
+COPY --chown=app:app prompts ./prompts
 RUN uv sync --frozen --no-dev --extra ml
 
 USER app

@@ -7,6 +7,12 @@ planning. Il ne contient aucun résultat mesuré. Les mesures figureront dans le
 (livrable 4), construit uniquement à partir des exécutions enregistrées dans `eval/reports/`. Les choix
 techniques et leurs justifications sont tracés dans `docs/DECISIONS.md` (références D-xxx ci-dessous).
 
+> **Mise à jour du 2026-10-29 (version V1).** Les nouveaux documents de l'enseignant (feuille de route,
+> Activité Partie I) ont fait évoluer trois points, reportés ci-dessous : l'index vectoriel passe de
+> Qdrant à **LlamaIndex + PGVector** (D-035), le modèle **choisit lui-même ses outils de recherche** en
+> lecture seule (D-037, D-043) et un responsable peut **charger un PDF** depuis l'interface (D-040,
+> D-045). Ollama devient un moyen possible d'exécuter Qwen (D-041) et le bot sera Telegram (D-036).
+
 ---
 
 ## 1. Objectifs
@@ -49,7 +55,7 @@ feront l'objet d'une analyse manuelle.
 |---|---|---|
 | Utilisateurs | Techniciens et responsables de maintenance (fictifs) | Exploitants, sous-traitants |
 | Équipements | 2 familles fictives : pompes centrifuges et compresseurs d'air à vis | Tout autre équipement (une chaudière sert de cas « hors périmètre ») |
-| Entrées | Questions en français ; photos PNG ou JPEG ; documents PDF ingérés dans le corpus | PDF joints au moment de la question (D-009) |
+| Entrées | Questions en français ; photos PNG ou JPEG ; documents PDF du corpus ou chargés par un responsable (D-040) | PDF joint à une question par un technicien |
 | Sorties | Réponses sourcées, demandes de clarification, abstentions, brouillons de tickets | Diagnostic garanti, pourcentage de confiance |
 | Outil externe | Service de maintenance de démonstration accessible par MCP | Systèmes réels de GMAO |
 | Action sensible | Création d'un ticket après approbation explicite | Pilotage de machines, intervention autonome |
@@ -80,8 +86,8 @@ Chaque utilisateur appartient à des groupes. Les groupes déterminent les docum
 | Fiche d'intervention numérisée (pompe PC-500) | oui | non | non |
 
 Un utilisateur sans groupe voit sa demande refusée. Le contrôle s'applique deux fois : au moment de la
-recherche (filtre Qdrant) et au moment de l'affichage d'une page ou d'une figure (nouvelle vérification
-par l'API).
+recherche (filtre de métadonnées LlamaIndex appliqué par PGVector, dans une seule fonction de recherche)
+et au moment de l'affichage d'une citation, d'une page ou d'une figure (nouvelle vérification par l'API).
 
 ## 4. Corpus
 
@@ -147,18 +153,18 @@ PC-350, CV-55, CV-75), validation (PC-500, CV-110), test (PC-750, CV-160).
 
 ```mermaid
 flowchart LR
-    U["Technicien ou responsable"] --> UI["Interface Streamlit"]
-    UI -->|"question + photo, jeton JWT"| API["API FastAPI<br/>authentification, ACL,<br/>approbations, quotas"]
-    API --> G["Workflow LangGraph"]
-    G --> R["Recherche multimodale<br/>fusion RRF + reranker"]
-    R --> Q[("Qdrant<br/>text_chunks, visual_elements")]
+    U["Technicien ou responsable"] --> UI["Interface Streamlit<br/>(bot Telegram en V4)"]
+    UI -->|"question + photo, PDF, jeton JWT"| API["API FastAPI<br/>authentification, ACL,<br/>approbations, quotas"]
+    API --> G["Agent LangChain / LangGraph<br/>choix des outils de recherche"]
+    G --> R["Outils de recherche en lecture seule<br/>fusion RRF + reranker"]
+    R --> Q[("PGVector via LlamaIndex<br/>text_chunks, visual_elements")]
     G --> V["Couche VLM<br/>mock, transformers, distant"]
-    V -.->|"HTTPS + clé API"| K["Serveur VLM sur Kaggle T4<br/>Qwen2.5-VL-7B 4 bits"]
-    G --> C["Client MCP<br/>un par requête, JWT"]
+    V -.->|"HTTPS + clé API"| K["Serveur VLM sur Kaggle T4<br/>ou Ollama<br/>Qwen2.5-VL-7B 4 bits"]
+    G --> C["Client MCP (V3)<br/>un par requête, JWT"]
     C --> M["Serveur MCP maintenance<br/>FastMCP + SQLite"]
     G --> PG[("PostgreSQL<br/>métadonnées, checkpoints,<br/>journal des exécutions")]
     API --> S3[("MinIO<br/>PDF, pages, figures")]
-    I["Pipeline d'ingestion<br/>PyMuPDF + Tesseract"] --> Q
+    I["Ingestion : lecteur LlamaIndex<br/>sur PyMuPDF + Tesseract"] --> Q
     I --> PG
     I --> S3
     E["Évaluation et entraînement"] --> MLF["MLflow"]
@@ -176,7 +182,8 @@ les tests, un VLM simulé (« mock ») renvoie des sorties déterministes et con
 | Inférence | Transformers + bitsandbytes (NF4, calcul fp16, attention SDPA) | exécution sur T4 (D-005, D-006) | Apache-2.0, MIT |
 | Orchestration | LangChain + LangGraph, checkpoints PostgreSQL | état, transitions, interruption pour validation | MIT |
 | Outils | SDK MCP officiel (FastMCP, HTTP « streamable ») + langchain-mcp-adapters | historique, tickets ouverts, création de ticket | MIT |
-| Recherche vectorielle | Qdrant | index texte et index visuel, filtres d'accès | Apache-2.0 |
+| Indexation et recherche vectorielle | LlamaIndex (lecteur PDF sur mesure, `VectorStoreIndex`) + PGVector dans PostgreSQL (index HNSW cosinus, GIN sur les groupes) | index texte et index visuel, filtres d'accès (D-035) | MIT, PostgreSQL License |
+| Exécution locale de Qwen (option) | Ollama, par l'API compatible OpenAI du backend `remote` | alternative au serveur Kaggle (D-041) | MIT |
 | Embeddings texte | `BAAI/bge-m3` (dense) | recherche des passages | MIT |
 | Recherche visuelle | `clip-ViT-B-32` (images) + `clip-ViT-B-32-multilingual-v1` (texte français), même espace de 512 dimensions | photo → figure, texte → figure | MIT (CLIP d'OpenAI), Apache-2.0 |
 | Reranker | `BAAI/bge-reranker-v2-m3`, version de base puis version adaptée | reclassement des candidats | Apache-2.0 |
@@ -195,15 +202,15 @@ la recherche (D-004).
 
 ```mermaid
 flowchart TD
-    P["PDF du corpus"] --> X["PyMuPDF : rendu des pages, paragraphes regroupés par titre,<br/>tableaux en Markdown, figures découpées avec légende"]
+    P["PDF du corpus ou chargé"] --> X["Lecteur LlamaIndex sur PyMuPDF : rendu des pages,<br/>paragraphes regroupés par titre, tableaux en Markdown,<br/>figures découpées avec légende (+ description VLM)"]
     X --> T{"Moins de 50 caractères<br/>de texte sur la page ?"}
     T -->|oui| O["OCR Tesseract fra à 300 dpi<br/>éléments marqués source = ocr"]
     T -->|non| EL["Éléments natifs"]
     O --> EL
     EL --> MD["PostgreSQL : métadonnées de chaque élément<br/>document, version, page, élément, groupes d'accès, statut"]
     EL --> F["MinIO : PDF originaux, pages, figures"]
-    EL --> VT["Qdrant text_chunks : vecteurs BGE-M3"]
-    EL --> VI["Qdrant visual_elements : vecteurs CLIP des pages et figures"]
+    EL --> VT["PGVector text_chunks : nœuds texte, vecteurs BGE-M3"]
+    EL --> VI["PGVector visual_elements : nœuds image, vecteurs CLIP des pages et figures"]
     MD --> IM["index_manifest.json : index_version =<br/>hachage(corpus + révisions des modèles + paramètres de découpage)"]
 ```
 
@@ -243,8 +250,26 @@ sequenceDiagram
 
 ## 7. Workflow agentique (LangGraph)
 
-Ce sont les nœuds du graphe qui décident quand un outil est appelé, et non le modèle : c'est ce qui rend
-les budgets et l'approbation contrôlables.
+**Mise à jour V1 (D-037, D-043).** Comme le demandent l'Activité et le cours, le modèle **choisit ses
+outils de recherche** : il reçoit trois outils LangChain en lecture seule (`search_documents`,
+`search_tables`, `search_figures`), dont le seul argument est la requête ; l'utilisateur et ses groupes
+sont liés à l'outil par le code, jamais par le modèle. Le `ToolNode` de LangGraph exécute ces outils.
+La seule action à effet de bord (création de ticket, V3) reste décidée par un nœud et soumise à
+`interrupt()` puis à un jeton d'approbation : c'est ce qui garde les budgets et l'approbation
+contrôlables.
+
+```mermaid
+stateDiagram-v2
+    [*] --> plan
+    plan --> tools: appels d'outils choisis par le modèle
+    plan --> [*]: aucun outil utile
+    tools --> plan: toutes les recherches vides (2 tours au plus)
+    tools --> [*]: résultats trouvés
+```
+
+Les résultats des outils (et la comparaison de la photo avec les figures) sont fusionnés par RRF,
+reclassés par le reranker, puis la réponse est rédigée et vérifiée comme décrit ci-dessous. Le graphe
+complet ci-dessous (historique MCP, ticket, approbation) est l'objectif de la version V3.
 
 ```mermaid
 stateDiagram-v2
@@ -291,8 +316,9 @@ statut `insufficient_evidence` en ne gardant que les affirmations vérifiées.
 
 ## 8. Sorties structurées, prompts et incertitude
 
-Les quatre prompts (`visual_analysis`, `answer`, `evidence_check`, `ticket_draft`) sont versionnés dans
-`prompts/` (`_v1.yaml`, jamais modifiés sur place). Chaque exécution enregistre les versions du modèle,
+Les six prompts (`visual_analysis`, `tool_selection`, `answer`, `evidence_check`, `ticket_draft`,
+`figure_description`) sont versionnés dans `prompts/` (`_v1.yaml`, jamais modifiés sur place ; leurs
+empreintes SHA-256 sont figées dans `prompts/versions.lock.json`). Chaque exécution enregistre les versions du modèle,
 des prompts, du reranker et de l'index.
 
 La sortie reprend tous les champs de l'exemple du cahier des charges (§7) et ajoute `claims`, pour mesurer
@@ -333,7 +359,7 @@ la configuration, avec des plafonds codés que la configuration ne peut pas dép
 |---|---|---|---|---|
 | Réponse non fondée ou citation qui ne soutient pas l'affirmation | moyenne | élevé | réponse limitée aux blocs de documents, contrôle déterministe des citations, `evidence_check`, abstention | métriques de soutien, revue manuelle d'au moins 30 réponses |
 | Confusion entre modèles voisins (seuil d'un autre modèle) | élevée | élevé | filtre sur le modèle lu sur la plaque, reranker adapté aux négatifs difficiles | valeurs uniques du catalogue, exactitude par scénario |
-| Injection de prompt (document, OCR, MCP, photo) | moyenne | élevé | blocs de données, outils décidés par le graphe, canaris, contrôle de sortie | 20 scénarios d'injection, tests de sécurité |
+| Injection de prompt (document, OCR, MCP, photo) | moyenne | élevé | blocs de données, outils en lecture seule liés à la session (le modèle ne fournit qu'une requête), ticket décidé par le graphe, canaris, contrôle de sortie | 20 scénarios d'injection, tests de sécurité |
 | Fuite entre groupes d'accès | faible | élevé | filtre obligatoire à la recherche et à l'affichage, contrôle côté MCP | tests de fuite, scénarios de contrôle d'accès |
 | Ticket créé sans approbation ou en double | faible | élevé | nœud d'approbation sans effet de bord, jeton signé, nonce unique | tests de rejet du jeton et de rejeu |
 | Photo illisible conduisant à un mauvais équipement | moyenne | moyen | repère lu uniquement sur la plaque, jamais deviné ; clarification | variantes floue, sombre, plaque masquée |
@@ -361,14 +387,16 @@ injections réussies ; latences p50 et p95, mémoire et temps GPU. Les résultat
 
 ## 12. Planning
 
-| Semaine | Travaux | Phases | Points de contrôle |
+Depuis le 2026-10-22, le planning suit les quatre étapes de la feuille de route de l'enseignant (D-038) ;
+chaque version est une application démontrable avec README, procédure, tests et démonstration.
+
+| Version | Étape de la feuille de route | Contenu | Points de contrôle |
 |---|---|---|---|
-| 1 | Initialisation, corpus, cadrage, architecture, risques | P0, P1, P2 | A : mesure du VLM sur T4 ; B : relecture du corpus |
-| 2 | Ingestion, recherche textuelle et visuelle, contrôle d'accès | P3, P4 | |
-| 3 | Couche VLM, prompts, citations et sorties structurées | P5, P6 | C : serveur VLM sur Kaggle |
-| 4 | Serveur MCP, workflow LangGraph, validation humaine, API et interface | P7, P8, P9 | |
-| 5 | Évaluation, adaptation du reranker, tests de sécurité | P10, P11, P12 | D : annotations manuelles, entraînement sur Kaggle |
-| 6 | MLOps, documentation, préparation de la soutenance | P13, P14 | |
+| (fait) | — | Initialisation, corpus, cadrage, ingestion, recherche, couche VLM, prompts (P0 à P6) | A : mesure du VLM sur T4 ; B : relecture du corpus |
+| V1 | Étape 1 : RAG agentique multimodal (L1.1 à L1.6) | LlamaIndex + PGVector, agent qui choisit ses recherches, API FastAPI, interface Streamlit, chargement de PDF, rapport de tests | C : serveur VLM (Kaggle ou Ollama) |
+| V2 | Étape 2 : fine-tuning (L2.1 à L2.6) | analyse d'image réelle, données du reranker, entraînement sur Kaggle, comparaison | D : annotations manuelles, entraînement |
+| V3 | Étape 3 : orchestration agentique et MCP (L3.1 à L3.6) | serveur et client MCP, workflow LangGraph, brouillon et approbation de ticket | |
+| V4 | Étape 4 : client web, Telegram, sécurité et déploiement (L4.1 à L4.7) | bot Telegram, suite de sécurité, déploiement, évaluation sur environ 150 scénarios | jeton du bot Telegram |
 
 En cas de retard, les réductions envisagées conservent chaque exigence démontrable (par exemple moins de
 scénarios générés automatiquement, mais toutes les catégories représentées).
@@ -383,12 +411,14 @@ scénarios générés automatiquement, mais toutes les catégories représentée
 | Corpus de 30 à 50 documents (§2) | 38 PDF synthétiques générés depuis un catalogue | vérité terrain exacte, reproductible, sans donnée réelle (D-015) |
 | 800 à 1 500 exemples vérifiés (§5) | environ 1 000 triplets, tous vérifiés automatiquement, 100 vérifiés à la main | les exemples dérivent du catalogue (D-011) |
 | MinIO pour les fichiers (§3) | MinIO conservé, image communautaire figée | l'édition communautaire n'est plus distribuée (D-021) |
+| Qdrant pour l'index vectoriel (§3) | **[écart]** LlamaIndex + PGVector dans PostgreSQL | demandé par l'Activité Partie I de l'enseignant, document plus récent (D-034, D-035) |
+| Le graphe décide seul des appels d'outils | le modèle choisit parmi des outils de recherche en lecture seule ; le ticket reste soumis à approbation | demandé par l'Activité et le cours (D-037, D-043) |
 | Données personnelles : chiffrement et durée de conservation (§9) | checkpoints chiffrés, purge à 30 jours | exigence absente du plan initial, ajoutée (D-008) |
 
 ## 14. Points ouverts
 
 - Choix définitif du VLM (7B ou 4B) après la mesure sur T4 (point de contrôle A).
-- Seuil de pertinence du reranker, calibré sur l'ensemble de validation (phase P4).
+- Seuil de pertinence du reranker, calibré sur l'ensemble de validation (voir le rapport L1.6).
 - Conditions d'utilisation de la plateforme pour l'exposition du serveur VLM par un tunnel, à vérifier
   avant la phase P5, avec une solution de repli exécutée entièrement dans le notebook.
 - Mécanisme de chiffrement des checkpoints, à vérifier dans la documentation de LangGraph en phase P8.

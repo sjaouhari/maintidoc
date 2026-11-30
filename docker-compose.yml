@@ -1,6 +1,7 @@
 # MaintiDoc — Docker Compose.
 # `make up` starts the infrastructure; `make ingest` and `make eval-retrieval` run one-off jobs
-# in the application image (profile "jobs").
+# in the application image (profile "jobs"); `make app` adds the API and the interface
+# (profile "app").
 # Ports are bound to 127.0.0.1 only: nothing is exposed on the local network.
 # Secrets come from .env (copy .env.example), never from this file.
 name: maintidoc
@@ -58,10 +59,54 @@ services:
       # (the image is rebuilt only when dependencies change).
       - ./src:/app/src:ro
       - ./configs:/app/configs:ro
+      - ./prompts:/app/prompts:ro
     depends_on:
       postgres: {condition: service_healthy}
       minio: {condition: service_healthy}
     mem_limit: 4g # one model at a time: BGE-M3 (~3 GB), then CLIP (DECISIONS D-033)
+
+  api:
+    profiles: ["app"]
+    image: maintidoc-app:${MAINTIDOC_TAG:-latest}
+    command: ["uvicorn", "--factory", "maintidoc.api.main:create_production_app",
+              "--host", "0.0.0.0", "--port", "8000"]
+    env_file: .env
+    environment:
+      <<: *app-env
+      RERANKER: ${RERANKER:-base} # none saves ~2 GB on a small laptop
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - ./data/uploads:/app/data/uploads # uploaded PDFs (D-045)
+      - ./data/index:/app/data/index # figure description cache
+      - hf-cache:/home/app/.cache/huggingface
+      - ./src:/app/src:ro
+      - ./configs:/app/configs:ro
+      - ./prompts:/app/prompts:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+      minio: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 120s # the models are loaded at start-up
+    mem_limit: 6g # BGE-M3 + CLIP text encoder + reranker in memory
+
+  ui:
+    profiles: ["app"]
+    image: maintidoc-app:${MAINTIDOC_TAG:-latest}
+    command: ["streamlit", "run", "src/maintidoc/ui/app.py", "--server.address=0.0.0.0",
+              "--server.port=8501", "--server.headless=true", "--browser.gatherUsageStats=false"]
+    environment:
+      API_URL: http://api:8000 # the interface holds no secret: it only calls the API
+    ports: ["127.0.0.1:8501:8501"]
+    volumes:
+      - ./src:/app/src:ro
+      - ./configs:/app/configs:ro
+    depends_on:
+      api: {condition: service_healthy}
+    mem_limit: 512m
 
 volumes:
   postgres-data:

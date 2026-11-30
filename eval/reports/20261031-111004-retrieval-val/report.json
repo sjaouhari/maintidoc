@@ -1,0 +1,5547 @@
+{
+  "split": "val",
+  "versions": {
+    "index_version": "a5b2a12cbbdc59a4",
+    "corpus_version": "ffab0d4b8f41553e",
+    "text_embedder": "BAAI/bge-m3@5617a9f61b028005a4858fdac845db406aefb181",
+    "image_embedder": "sentence-transformers/clip-ViT-B-32@327ab6726d33c0e22f920c83f2ff9e4bd38ca37f+sentence-transformers/clip-ViT-B-32-multilingual-v1@58edf8cada9e398793dca955574a48cbb7f18be2"
+  },
+  "retrieval_settings": {
+    "reranker": "base",
+    "candidates_per_retriever": 20,
+    "rrf_k": 60,
+    "fused_top_k": 30,
+    "keep_text": 6,
+    "keep_figures": 2,
+    "rerank_threshold": null,
+    "agent_max_steps": 2,
+    "agent_max_tool_calls": 3
+  },
+  "queries": {
+    "answerable": 61,
+    "unanswerable": 8
+  },
+  "rerankers": {
+    "none": {
+      "summary": {
+        "with_model_filter": {
+          "queries": 61,
+          "recall@5": 0.8306,
+          "ndcg@5": 0.2793,
+          "mrr@10": 0.2972,
+          "by_kind": {
+            "alarm": 0.0595,
+            "electrical": 0.3555,
+            "panel": 0.8031,
+            "procedure_interval": 0.368,
+            "procedure_param": 0.2653,
+            "spec": 0.2747
+          }
+        },
+        "no_model_filter": {
+          "queries": 61,
+          "recall@5": 0.5929,
+          "ndcg@5": 0.2659,
+          "mrr@10": 0.4617,
+          "by_kind": {
+            "alarm": 0.0323,
+            "electrical": 0.1596,
+            "panel": 0.727,
+            "procedure_interval": 0.5526,
+            "procedure_param": 0.3858,
+            "spec": 0.2054
+          }
+        }
+      },
+      "threshold": {
+        "threshold": null,
+        "reason": "pas assez d'exemples"
+      },
+      "rows": [
+        {
+          "query_id": "alarm/CV-110/A01",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant orange TEMP est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1667,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv110@2.1#page_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_2_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A01",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant orange TEMP est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.125,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "depannage_cv55@2.1#figure_1_1",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv160@3.0#para_2_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_2_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A02",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant orange TEMP est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1111,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv110@2.1#page_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A02",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant orange TEMP est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1111,
+          "top5": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv55@2.1#figure_1_1",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv160@3.0#para_2_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A03",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant jaune PRESSION est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1667,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv110@2.1#page_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_2",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A03",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant jaune PRESSION est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1667,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "depannage_cv160@2.1#figure_1_1",
+            "manuel_cv160@3.0#figure_2_1",
+            "manuel_cv110@3.0#para_2_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_2",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A04",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant blanc FILTRE est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.169,
+          "mrr@10": 0.2,
+          "top5": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "manuel_cv110@3.0#para_2_1",
+            "depannage_cv110@2.1#para_3_3"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_3",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A04",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant blanc FILTRE est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.125,
+          "top5": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv160@2.1#figure_1_1",
+            "manuel_cv160@3.0#figure_2_1",
+            "depannage_cv55@2.1#figure_1_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_3",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A05",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant bleu SERVICE est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.125,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_4_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A05",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant bleu SERVICE est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1667,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv160@2.1#figure_1_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv160@3.0#figure_2_1",
+            "manuel_cv110@3.0#para_2_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_4_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A06",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant rouge DÉFAUT est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1667,
+          "top5": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "manuel_cv110@3.0#para_2_1",
+            "depannage_cv110@2.1#page_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_4_2",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A06",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant rouge DÉFAUT est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1667,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "depannage_cv160@2.1#figure_1_1",
+            "manuel_cv160@3.0#figure_2_1",
+            "depannage_cv55@2.1#figure_1_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_4_2",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A01",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant orange TEMP est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1429,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#para_2_1",
+            "fiche_intervention_scan@1.0#para_1_2",
+            "manuel_pc500@3.0#figure_3_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_2_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A01",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant orange TEMP est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.0,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc200@2.1#figure_1_1",
+            "depannage_pc750@2.1#figure_1_1",
+            "manuel_pc500@3.0#para_2_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_2_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A02",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant orange TEMP est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.1881,
+          "mrr@10": 0.25,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_3_1",
+            "manuel_pc500@3.0#figure_3_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_3_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A02",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant orange TEMP est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.169,
+          "mrr@10": 0.2,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc750@2.1#figure_1_1",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_3_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_3_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A03",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant jaune PRESSION est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.1881,
+          "mrr@10": 0.25,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_3_2",
+            "manuel_pc500@3.0#figure_3_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_3_2",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A03",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant jaune PRESSION est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1111,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc350@2.1#figure_1_1",
+            "depannage_pc200@2.1#figure_1_1",
+            "depannage_pc750@2.1#figure_1_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_3_2",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A04",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant bleu NIVEAU est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1429,
+          "top5": [
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_1_2"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_4_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A04",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant bleu NIVEAU est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.0,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc350@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#para_2_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_4_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A05",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant rouge DÉFAUT est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.125,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_5_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_4_2",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A05",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant rouge DÉFAUT est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.125,
+          "top5": [
+            "depannage_pc350@2.1#figure_1_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#para_2_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_4_2",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A06",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant rouge DÉFAUT est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.169,
+          "mrr@10": 0.2,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_5_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_5_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A06",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant rouge DÉFAUT est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.2184,
+          "mrr@10": 0.3333,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "depannage_pc350@2.1#figure_1_1",
+            "depannage_pc500@2.1#para_5_1",
+            "depannage_pc750@2.1#figure_1_1",
+            "manuel_pc500@3.0#para_2_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_5_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/alimentation",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Alimentation » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2471,
+          "mrr@10": 0.2,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/alimentation",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Alimentation » ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1667,
+          "top5": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv160@1.0#figure_1_1",
+            "schema_elec_cv75@1.0#figure_1_1",
+            "schema_elec_cv55@1.0#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/contacteur",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Contacteurs KM1, KM2, KM3 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2471,
+          "mrr@10": 0.2,
+          "top5": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/contacteur",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Contacteurs KM1, KM2, KM3 » ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1,
+          "top5": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv160@1.0#figure_1_1",
+            "schema_elec_cv75@1.0#figure_1_1",
+            "schema_elec_cv55@1.0#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/demarrage",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Mode de démarrage » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2471,
+          "mrr@10": 0.2,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/demarrage",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Mode de démarrage » ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1429,
+          "top5": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv160@1.0#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv160@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/disjoncteur",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Calibre du disjoncteur général Q1 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.4445,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/disjoncteur",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Calibre du disjoncteur général Q1 » ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4367,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv160@1.0#figure_1_1",
+            "schema_elec_cv55@1.0#figure_1_1",
+            "schema_elec_cv75@1.0#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/relais_thermique",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Réglage du relais thermique F2 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6057,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/relais_thermique",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Réglage du relais thermique F2 » ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4367,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv160@1.0#figure_1_1",
+            "schema_elec_cv75@1.0#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "schema_elec_cv55@1.0#figure_1_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/section_cable",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Section des câbles d'alimentation » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2471,
+          "mrr@10": 0.2,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/section_cable",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Section des câbles d'alimentation » ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.125,
+          "top5": [
+            "schema_elec_cv160@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "schema_elec_cv75@1.0#figure_1_1",
+            "schema_elec_cv55@1.0#figure_1_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/alimentation",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Alimentation » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2751,
+          "mrr@10": 0.25,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "schema_elec_pc500@1.0#table_2_1",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/alimentation",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Alimentation » ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1429,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc350@1.0#figure_1_1",
+            "schema_elec_pc200@1.0#figure_1_1",
+            "schema_elec_pc750@1.0#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/contacteur",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Contacteur KM1 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2471,
+          "mrr@10": 0.2,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/contacteur",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Contacteur KM1 » ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc200@1.0#figure_1_1",
+            "schema_elec_pc350@1.0#figure_1_1",
+            "schema_elec_pc750@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#figure_1_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/demarrage",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Mode de démarrage » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2471,
+          "mrr@10": 0.2,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/demarrage",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Mode de démarrage » ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1429,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc200@1.0#figure_1_1",
+            "schema_elec_pc350@1.0#figure_1_1",
+            "schema_elec_pc750@1.0#figure_1_1",
+            "depannage_pc500@2.1#figure_1_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/disjoncteur",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Calibre du disjoncteur moteur Q1 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6057,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/disjoncteur",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Calibre du disjoncteur moteur Q1 » ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4367,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc350@1.0#figure_1_1",
+            "schema_elec_pc200@1.0#figure_1_1",
+            "schema_elec_pc750@1.0#figure_1_1",
+            "schema_elec_cv55@1.0#figure_1_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/relais_thermique",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Réglage du relais thermique F2 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6057,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/relais_thermique",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Réglage du relais thermique F2 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6057,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc200@1.0#figure_1_1",
+            "schema_elec_pc750@1.0#figure_1_1",
+            "schema_elec_pc350@1.0#figure_1_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/section_cable",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Section des câbles d'alimentation » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2471,
+          "mrr@10": 0.2,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/section_cable",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Section des câbles d'alimentation » ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1429,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc200@1.0#figure_1_1",
+            "schema_elec_pc350@1.0#figure_1_1",
+            "schema_elec_pc750@1.0#figure_1_1",
+            "depannage_pc500@2.1#figure_1_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "panel/CV-110",
+          "condition": "with_model_filter",
+          "kind": "panel",
+          "question": "À quoi ressemble le panneau de commande du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8879,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "manuel_cv110@3.0#para_2_1",
+            "depannage_cv110@2.1#page_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv110@3.0#para_2_1"
+          ]
+        },
+        {
+          "query_id": "panel/CV-110",
+          "condition": "no_model_filter",
+          "kind": "panel",
+          "question": "À quoi ressemble le panneau de commande du CV-110 ?",
+          "recall@5": 0.6666666666666666,
+          "ndcg@5": 0.6422,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv160@3.0#figure_2_1",
+            "depannage_cv160@2.1#figure_1_1",
+            "manuel_cv55@3.0#figure_2_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv110@3.0#para_2_1"
+          ]
+        },
+        {
+          "query_id": "panel/PC-500",
+          "condition": "with_model_filter",
+          "kind": "panel",
+          "question": "À quoi ressemble le panneau de commande de la PC-500 ?",
+          "recall@5": 0.6666666666666666,
+          "ndcg@5": 0.7183,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#para_1_4",
+            "depannage_pc500@2.1#page_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#para_2_1"
+          ]
+        },
+        {
+          "query_id": "panel/PC-500",
+          "condition": "no_model_filter",
+          "kind": "panel",
+          "question": "À quoi ressemble le panneau de commande de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8118,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc350@3.0#figure_2_1",
+            "manuel_pc500@3.0#para_2_1",
+            "manuel_pc750@3.0#figure_2_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#para_2_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/controle_soupape/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Contrôle de la soupape de sécurité et du pressostat » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.4065,
+          "mrr@10": 0.3333,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "maintenance_cv110@1.4#para_3_1",
+            "maintenance_cv110@1.4#table_1_1",
+            "depannage_cv110@2.1#page_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_3_1",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/controle_soupape/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Contrôle de la soupape de sécurité et du pressostat » sur le CV-110 ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4367,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_3_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "maintenance_cv160@1.4#para_3_1",
+            "depannage_cv160@2.1#figure_1_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_3_1",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/controle_soupape/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Contrôle de la soupape de sécurité et du pressostat » sur le CV-110, quelle est la valeur de « Pression de tarage de la soupape de sécurité » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3194,
+          "mrr@10": 0.3333,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "maintenance_cv110@1.4#para_3_1",
+            "depannage_cv110@2.1#para_3_2",
+            "depannage_cv110@2.1#page_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_3_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/controle_soupape/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Contrôle de la soupape de sécurité et du pressostat » sur le CV-110, quelle est la valeur de « Pression de tarage de la soupape de sécurité » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3194,
+          "mrr@10": 0.3333,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "maintenance_cv110@1.4#para_3_1",
+            "maintenance_cv160@1.4#para_3_1",
+            "depannage_cv160@2.1#figure_1_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_3_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/filtre_air/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Remplacement de la cartouche du filtre à air » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.357,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "maintenance_cv110@1.4#table_1_1",
+            "maintenance_cv110@1.4#para_2_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_1",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/filtre_air/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Remplacement de la cartouche du filtre à air » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6248,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#table_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "maintenance_cv110@1.4#para_2_1",
+            "maintenance_cv160@1.4#para_2_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_1",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/filtre_air/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Remplacement de la cartouche du filtre à air » sur le CV-110, quelle est la valeur de « Couple de serrage du couvercle » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2172,
+          "mrr@10": 0.2,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "depannage_cv110@2.1#para_3_3",
+            "maintenance_cv110@1.4#para_2_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/filtre_air/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Remplacement de la cartouche du filtre à air » sur le CV-110, quelle est la valeur de « Couple de serrage du couvercle » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3543,
+          "mrr@10": 0.5,
+          "top5": [
+            "depannage_cv110@2.1#figure_1_1",
+            "maintenance_cv110@1.4#para_2_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#para_3_3",
+            "maintenance_cv160@1.4#para_2_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/nettoyage_refroidisseur/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Nettoyage du refroidisseur huile/air » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.357,
+          "mrr@10": 0.25,
+          "top5": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "maintenance_cv110@1.4#para_2_3",
+            "maintenance_cv110@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_3",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/nettoyage_refroidisseur/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Nettoyage du refroidisseur huile/air » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6248,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_3",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "maintenance_cv110@1.4#table_1_1",
+            "maintenance_cv160@1.4#para_2_3"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_3",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/nettoyage_refroidisseur/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Nettoyage du refroidisseur huile/air » sur le CV-110, quelle est la valeur de « Pression maximale de l'air de soufflage » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2418,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "maintenance_cv110@1.4#para_2_3",
+            "manuel_cv110@3.0#table_1_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_3"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/nettoyage_refroidisseur/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Nettoyage du refroidisseur huile/air » sur le CV-110, quelle est la valeur de « Pression maximale de l'air de soufflage » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3543,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_cv110@3.0#figure_3_1",
+            "maintenance_cv110@1.4#para_2_3",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "maintenance_cv160@1.4#para_2_3"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_3"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/separateur_huile/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Remplacement du séparateur d'huile » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.357,
+          "mrr@10": 0.25,
+          "top5": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "maintenance_cv110@1.4#para_2_2",
+            "maintenance_cv110@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_2",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/separateur_huile/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Remplacement du séparateur d'huile » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6248,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_2",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "maintenance_cv110@1.4#table_1_1",
+            "depannage_cv160@2.1#figure_1_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_2",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/separateur_huile/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Remplacement du séparateur d'huile » sur le CV-110, quelle est la valeur de « Perte de charge maximale du séparateur » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2418,
+          "mrr@10": 0.25,
+          "top5": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "maintenance_cv110@1.4#para_2_2",
+            "maintenance_cv110@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_2"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/separateur_huile/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Remplacement du séparateur d'huile » sur le CV-110, quelle est la valeur de « Perte de charge maximale du séparateur » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5615,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_2",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "maintenance_cv160@1.4#para_2_2",
+            "maintenance_cv55@1.4#para_2_2"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_2"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/vidange_huile/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Vidange de l'huile et remplacement du filtre à huile » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.357,
+          "mrr@10": 0.25,
+          "top5": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "maintenance_cv110@1.4#table_1_1",
+            "maintenance_cv110@1.4#para_1_3"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/vidange_huile/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Vidange de l'huile et remplacement du filtre à huile » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6248,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#table_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv160@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/vidange_huile/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Vidange de l'huile et remplacement du filtre à huile » sur le CV-110, quelle est la valeur de « Volume d'huile à remettre » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3161,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv110@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_1_3"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/vidange_huile/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Vidange de l'huile et remplacement du filtre à huile » sur le CV-110, quelle est la valeur de « Volume d'huile à remettre » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3196,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_cv110@3.0#figure_3_1",
+            "maintenance_cv110@1.4#para_1_3",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "maintenance_cv160@1.4#para_1_3"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_1_3"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/alignement/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Contrôle de l'alignement de l'accouplement » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3873,
+          "mrr@10": 0.3333,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "maintenance_pc500@1.4#para_2_2",
+            "manuel_pc500@3.0#figure_3_1",
+            "maintenance_pc500@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_2",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/alignement/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Contrôle de l'alignement de l'accouplement » sur la PC-500 ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4367,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_2",
+            "manuel_pc500@3.0#figure_3_1",
+            "depannage_pc200@2.1#figure_1_1",
+            "maintenance_pc350@1.4#para_2_2",
+            "maintenance_pc200@1.4#para_2_2"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_2",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/alignement/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Contrôle de l'alignement de l'accouplement » sur la PC-500, quelle est la valeur de « Tolérance d'alignement » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2418,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "maintenance_pc500@1.4#para_2_2",
+            "maintenance_pc500@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_2"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/alignement/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Contrôle de l'alignement de l'accouplement » sur la PC-500, quelle est la valeur de « Tolérance d'alignement » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2808,
+          "mrr@10": 0.3333,
+          "top5": [
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "maintenance_pc500@1.4#para_2_2",
+            "manuel_pc500@3.0#figure_3_1",
+            "maintenance_pc350@1.4#para_2_2"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_2"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/filtre_aspiration/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Nettoyage du filtre d'aspiration » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.357,
+          "mrr@10": 0.25,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "maintenance_pc500@1.4#para_2_3",
+            "maintenance_pc500@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_3",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/filtre_aspiration/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Nettoyage du filtre d'aspiration » sur la PC-500 ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4367,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_3",
+            "manuel_pc500@3.0#figure_3_1",
+            "depannage_pc750@2.1#figure_1_1",
+            "maintenance_pc200@1.4#para_2_3",
+            "maintenance_pc350@1.4#para_2_3"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_3",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/filtre_aspiration/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Nettoyage du filtre d'aspiration » sur la PC-500, quelle est la valeur de « Perte de charge maximale du filtre » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2418,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "maintenance_pc500@1.4#para_2_3",
+            "depannage_pc500@2.1#page_2"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_3"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/filtre_aspiration/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Nettoyage du filtre d'aspiration » sur la PC-500, quelle est la valeur de « Perte de charge maximale du filtre » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2808,
+          "mrr@10": 0.3333,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "maintenance_pc500@1.4#para_2_3",
+            "maintenance_pc350@1.4#para_2_3",
+            "manuel_pc750@3.0#figure_3_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_3"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/garniture/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Contrôle et remplacement de la garniture mécanique » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.357,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "maintenance_pc500@1.4#table_1_1",
+            "maintenance_pc500@1.4#para_2_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_1",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/garniture/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Contrôle et remplacement de la garniture mécanique » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6551,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#table_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "maintenance_pc500@1.4#para_2_1",
+            "manuel_pc750@3.0#figure_2_1",
+            "depannage_pc750@2.1#figure_1_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_1",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/garniture/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Contrôle et remplacement de la garniture mécanique » sur la PC-500, quelle est la valeur de « Fuite admissible » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2418,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "maintenance_pc500@1.4#para_2_1",
+            "maintenance_pc500@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/garniture/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Contrôle et remplacement de la garniture mécanique » sur la PC-500, quelle est la valeur de « Fuite admissible » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5615,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_1",
+            "manuel_pc750@3.0#figure_2_1",
+            "depannage_pc750@2.1#figure_1_1",
+            "maintenance_pc350@1.4#para_2_1",
+            "maintenance_pc750@1.4#para_2_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/lubrification/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Lubrification des roulements » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.357,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "maintenance_pc500@1.4#table_1_1",
+            "maintenance_pc500@1.4#para_1_3"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_1_3",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/lubrification/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Lubrification des roulements » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6248,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#table_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "depannage_pc200@2.1#figure_1_1",
+            "maintenance_pc500@1.4#para_1_3",
+            "maintenance_pc350@1.4#para_1_3"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_1_3",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/lubrification/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Lubrification des roulements » sur la PC-500, quelle est la valeur de « Quantité de graisse par palier » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3161,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "maintenance_pc500@1.4#para_1_3",
+            "maintenance_pc500@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_1_3"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/lubrification/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Lubrification des roulements » sur la PC-500, quelle est la valeur de « Quantité de graisse par palier » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5065,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_1_3",
+            "manuel_pc500@3.0#figure_3_1",
+            "depannage_pc200@2.1#figure_1_1",
+            "maintenance_pc350@1.4#para_1_3",
+            "maintenance_pc750@1.4#para_1_3"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_1_3"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/verification_vannes/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Vérification des vannes et du circuit de refoulement » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3873,
+          "mrr@10": 0.3333,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "maintenance_pc500@1.4#para_3_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "maintenance_pc500@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_3_1",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/verification_vannes/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Vérification des vannes et du circuit de refoulement » sur la PC-500 ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4367,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_3_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "maintenance_pc350@1.4#para_3_1",
+            "manuel_pc750@3.0#figure_2_1",
+            "depannage_pc750@2.1#figure_1_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_3_1",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/verification_vannes/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Vérification des vannes et du circuit de refoulement » sur la PC-500, quelle est la valeur de « Couple de serrage des brides » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2751,
+          "mrr@10": 0.25,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "maintenance_pc500@1.4#para_3_1",
+            "depannage_pc500@2.1#para_3_2"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_3_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/verification_vannes/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Vérification des vannes et du circuit de refoulement » sur la PC-500, quelle est la valeur de « Couple de serrage des brides » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3194,
+          "mrr@10": 0.3333,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "maintenance_pc500@1.4#para_3_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "maintenance_pc350@1.4#para_3_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_3_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/debit_air",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Débit d'air restitué du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3161,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv110@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/debit_air",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Débit d'air restitué du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3161,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "depannage_cv160@2.1#figure_1_1",
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv110@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/masse",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Masse du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2181,
+          "mrr@10": 0.25,
+          "top5": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "manuel_cv110@3.0#table_1_1",
+            "depannage_cv110@2.1#page_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/masse",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Masse du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3623,
+          "mrr@10": 0.3333,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv110@3.0#para_1_4",
+            "manuel_cv160@3.0#figure_2_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/niveau_sonore",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Niveau sonore à 1 m du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2181,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "manuel_cv110@3.0#table_1_1",
+            "depannage_cv110@2.1#page_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/niveau_sonore",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Niveau sonore à 1 m du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2533,
+          "mrr@10": 0.3333,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv160@3.0#figure_2_1",
+            "depannage_cv110@2.1#table_2_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/pression_service",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Pression de service du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.196,
+          "mrr@10": 0.2,
+          "top5": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "depannage_cv110@2.1#page_1",
+            "manuel_cv110@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/pression_service",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Pression de service du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2181,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "depannage_cv160@2.1#figure_1_1",
+            "manuel_cv110@3.0#table_1_1",
+            "maintenance_cv110@1.4#para_3_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/puissance_moteur",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Puissance moteur du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2181,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "manuel_cv110@3.0#table_1_1",
+            "depannage_cv110@2.1#page_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/puissance_moteur",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Puissance moteur du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2181,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv160@3.0#figure_2_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/vitesse",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Vitesse de rotation du moteur du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2181,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "manuel_cv110@3.0#table_1_1",
+            "depannage_cv110@2.1#page_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/vitesse",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Vitesse de rotation du moteur du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2181,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_3_1",
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv160@3.0#figure_2_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/volume_huile",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Volume d'huile du circuit du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2181,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#figure_3_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#table_1_1",
+            "maintenance_cv110@1.4#table_1_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/volume_huile",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Volume d'huile du circuit du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2181,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#figure_3_1",
+            "manuel_cv160@3.0#figure_3_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv110@3.0#table_1_1",
+            "depannage_cv110@2.1#figure_1_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/debit_nominal",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Débit nominal de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3161,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/debit_nominal",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Débit nominal de la PC-500 ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1429,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc200@3.0#figure_3_1",
+            "manuel_pc750@3.0#figure_3_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc350@3.0#figure_3_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/diametre_roue",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Diamètre de la roue de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3161,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/diametre_roue",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Diamètre de la roue de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2181,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#table_1_1",
+            "depannage_pc750@2.1#figure_1_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/hauteur_manometrique",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Hauteur manométrique totale de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3161,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/hauteur_manometrique",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Hauteur manométrique totale de la PC-500 ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1429,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc350@3.0#figure_3_1",
+            "manuel_pc750@3.0#figure_3_1",
+            "manuel_pc200@3.0#figure_3_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/masse",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Masse à vide de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.305,
+          "mrr@10": 0.2,
+          "top5": [
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#para_1_4",
+            "manuel_pc500@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/masse",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Masse à vide de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.196,
+          "mrr@10": 0.2,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "depannage_pc750@2.1#figure_1_1",
+            "manuel_pc500@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/pression_max",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Pression maximale de service de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3161,
+          "mrr@10": 0.25,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/pression_max",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Pression maximale de service de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.196,
+          "mrr@10": 0.2,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "depannage_pc750@2.1#figure_1_1",
+            "manuel_pc500@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/puissance_moteur",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Puissance moteur de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3161,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/puissance_moteur",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Puissance moteur de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.196,
+          "mrr@10": 0.2,
+          "top5": [
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "depannage_pc750@2.1#figure_1_1",
+            "manuel_pc500@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/temperature_fluide_max",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Température maximale du fluide pompé de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3161,
+          "mrr@10": 0.25,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/temperature_fluide_max",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Température maximale du fluide pompé de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2181,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc750@2.1#figure_1_1",
+            "manuel_pc500@3.0#table_1_1",
+            "depannage_pc500@2.1#table_2_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/vitesse",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Vitesse de rotation de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.3161,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/vitesse",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Vitesse de rotation de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.2533,
+          "mrr@10": 0.3333,
+          "top5": [
+            "manuel_pc500@3.0#figure_3_1",
+            "depannage_pc200@2.1#figure_1_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc200@3.0#figure_2_1",
+            "manuel_pc350@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "unanswerable/val/1",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "depannage_pc350@2.1#para_4_2"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/1",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "depannage_pc350@2.1#para_4_2"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/2",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "manuel_cv110@3.0#figure_2_1"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/2",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "manuel_cv110@3.0#figure_2_1"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/3",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "depannage_pc500@2.1#figure_1_1"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/3",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "depannage_pc500@2.1#figure_1_1"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/4",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "depannage_pc500@2.1#para_2_1"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/4",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "depannage_pc500@2.1#para_2_1"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/5",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "depannage_cv110@2.1#figure_1_1"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/5",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "depannage_cv110@2.1#figure_1_1"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/6",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "maintenance_pc200@1.4#para_3_1"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/6",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "maintenance_pc200@1.4#para_3_1"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/7",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "manuel_cv110@3.0#figure_2_1"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/7",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "manuel_cv110@3.0#figure_2_1"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/8",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "depannage_pc750@2.1#table_2_1"
+          ],
+          "top1_score": null
+        },
+        {
+          "query_id": "unanswerable/val/8",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "depannage_pc750@2.1#table_2_1"
+          ],
+          "top1_score": null
+        }
+      ],
+      "reranker_version": "none",
+      "worst": [
+        {
+          "query_id": "alarm/PC-500/A01",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant orange TEMP est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.0,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc200@2.1#figure_1_1",
+            "depannage_pc750@2.1#figure_1_1",
+            "manuel_pc500@3.0#para_2_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_2_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A04",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant bleu NIVEAU est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.0,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc350@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#para_2_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_4_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/contacteur",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Contacteurs KM1, KM2, KM3 » ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1,
+          "top5": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv160@1.0#figure_1_1",
+            "schema_elec_cv75@1.0#figure_1_1",
+            "schema_elec_cv55@1.0#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/contacteur",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Contacteur KM1 » ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc200@1.0#figure_1_1",
+            "schema_elec_pc350@1.0#figure_1_1",
+            "schema_elec_pc750@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#figure_1_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A02",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant orange TEMP est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1111,
+          "top5": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv55@2.1#figure_1_1",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv160@3.0#para_2_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A03",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant jaune PRESSION est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.1111,
+          "top5": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc350@2.1#figure_1_1",
+            "depannage_pc200@2.1#figure_1_1",
+            "depannage_pc750@2.1#figure_1_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_3_2",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A01",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant orange TEMP est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.125,
+          "top5": [
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv110@2.1#figure_1_1",
+            "depannage_cv55@2.1#figure_1_1",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv160@3.0#para_2_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_2_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A04",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant blanc FILTRE est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.125,
+          "top5": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "depannage_cv160@2.1#figure_1_1",
+            "manuel_cv160@3.0#figure_2_1",
+            "depannage_cv55@2.1#figure_1_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_3",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A05",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant rouge DÉFAUT est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.125,
+          "top5": [
+            "depannage_pc350@2.1#figure_1_1",
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#para_2_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_4_2",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/section_cable",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Section des câbles d'alimentation » ?",
+          "recall@5": 0.0,
+          "ndcg@5": 0.0,
+          "mrr@10": 0.125,
+          "top5": [
+            "schema_elec_cv160@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "schema_elec_cv75@1.0#figure_1_1",
+            "schema_elec_cv55@1.0#figure_1_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        }
+      ]
+    },
+    "base": {
+      "summary": {
+        "with_model_filter": {
+          "queries": 61,
+          "recall@5": 0.888,
+          "ndcg@5": 0.7297,
+          "mrr@10": 0.7801,
+          "by_kind": {
+            "alarm": 0.5942,
+            "electrical": 0.8533,
+            "panel": 0.4453,
+            "procedure_interval": 0.8478,
+            "procedure_param": 0.7328,
+            "spec": 0.6966
+          }
+        },
+        "no_model_filter": {
+          "queries": 61,
+          "recall@5": 0.918,
+          "ndcg@5": 0.64,
+          "mrr@10": 0.9836,
+          "by_kind": {
+            "alarm": 0.5417,
+            "electrical": 0.7221,
+            "panel": 0.6789,
+            "procedure_interval": 0.758,
+            "procedure_param": 0.566,
+            "spec": 0.6183
+          }
+        }
+      },
+      "threshold": {
+        "threshold": 0.5547,
+        "kept_answerable": 1.0,
+        "rejected_unanswerable": 1.0,
+        "positive_top1_median": 0.9969,
+        "negative_top1_median": 0.0132
+      },
+      "rows": [
+        {
+          "query_id": "alarm/CV-110/A01",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant orange TEMP est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.6994,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_cv110@2.1#para_2_1",
+            "depannage_cv110@2.1#page_2",
+            "manuel_cv110@3.0#para_2_1",
+            "depannage_cv110@2.1#page_3",
+            "manuel_cv110@3.0#page_2"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_2_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A01",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant orange TEMP est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.5317,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_cv110@2.1#para_2_1",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv110@2.1#para_3_1",
+            "depannage_cv160@2.1#para_2_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_2_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A02",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant orange TEMP est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.6686,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_cv110@2.1#para_3_1",
+            "depannage_cv110@2.1#page_3",
+            "manuel_cv110@3.0#para_2_1",
+            "depannage_cv110@2.1#page_2",
+            "manuel_cv110@3.0#page_2"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A02",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant orange TEMP est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.5308,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_cv110@2.1#para_3_1",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv110@2.1#para_2_1",
+            "depannage_cv160@2.1#para_3_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A03",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant jaune PRESSION est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.6686,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_cv110@2.1#para_3_2",
+            "depannage_cv110@2.1#page_3",
+            "manuel_cv110@3.0#para_2_1",
+            "depannage_cv110@2.1#page_2",
+            "manuel_cv110@3.0#page_2"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_2",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A03",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant jaune PRESSION est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6248,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_cv110@2.1#para_3_2",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv110@2.1#table_2_1",
+            "depannage_cv110@2.1#para_4_2"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_2",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A04",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant blanc FILTRE est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.6153,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_cv110@2.1#para_3_3",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv110@2.1#page_3",
+            "depannage_cv110@2.1#page_2"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_3",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A04",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant blanc FILTRE est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6248,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_cv110@2.1#para_3_3",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv110@2.1#table_2_1",
+            "depannage_cv55@2.1#para_3_3"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_3",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A05",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant bleu SERVICE est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4103,
+          "mrr@10": 0.25,
+          "top5": [
+            "manuel_cv110@3.0#para_2_1",
+            "depannage_cv110@2.1#page_4",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv110@2.1#para_4_1",
+            "depannage_cv110@2.1#page_2"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_4_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A05",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant bleu SERVICE est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6248,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_cv110@2.1#para_4_1",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv110@2.1#table_2_1",
+            "depannage_cv110@2.1#para_3_2"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_4_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A06",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant rouge DÉFAUT est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.6153,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_cv110@2.1#para_4_2",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv110@2.1#page_2",
+            "depannage_cv110@2.1#page_4"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_4_2",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A06",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant rouge DÉFAUT est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4367,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_cv110@2.1#para_4_2",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv55@2.1#para_4_2",
+            "depannage_cv160@2.1#para_4_2"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_4_2",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A01",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant orange TEMP est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.6013,
+          "mrr@10": 0.5,
+          "top5": [
+            "depannage_pc500@2.1#page_2",
+            "depannage_pc500@2.1#para_2_1",
+            "manuel_pc500@3.0#para_2_1",
+            "manuel_pc500@3.0#page_2",
+            "depannage_pc500@2.1#para_3_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_2_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A01",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant orange TEMP est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.5317,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_pc500@2.1#para_2_1",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_3_1",
+            "depannage_pc750@2.1#para_2_1",
+            "depannage_pc200@2.1#para_2_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_2_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A02",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant orange TEMP est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.6304,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_pc500@2.1#para_3_1",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#page_2",
+            "manuel_pc500@3.0#page_2",
+            "depannage_pc500@2.1#para_2_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_3_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A02",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant orange TEMP est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.5459,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_pc500@2.1#para_3_1",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_2_1",
+            "depannage_pc200@2.1#para_3_1",
+            "depannage_pc750@2.1#para_3_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_3_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A03",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant jaune PRESSION est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.6304,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_pc500@2.1#para_3_2",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#page_3",
+            "manuel_pc500@3.0#page_2",
+            "depannage_pc500@2.1#page_2"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_3_2",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A03",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant jaune PRESSION est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6551,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_pc500@2.1#para_3_2",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#table_2_1",
+            "depannage_pc200@2.1#para_3_2",
+            "depannage_pc750@2.1#para_3_2"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_3_2",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A04",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant bleu NIVEAU est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5386,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_4_1",
+            "manuel_pc500@3.0#page_2",
+            "depannage_pc500@2.1#page_2",
+            "depannage_pc500@2.1#table_2_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_4_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A04",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant bleu NIVEAU est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.5212,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_pc500@2.1#para_4_1",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_1_2",
+            "depannage_pc200@2.1#para_4_1",
+            "depannage_pc500@2.1#para_4_2"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_4_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A05",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant rouge DÉFAUT est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.5308,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_pc500@2.1#para_4_2",
+            "manuel_pc500@3.0#para_2_1",
+            "manuel_pc500@3.0#page_2",
+            "depannage_pc500@2.1#page_2",
+            "depannage_pc500@2.1#page_5"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_4_2",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A05",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant rouge DÉFAUT est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4367,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_pc500@2.1#para_4_2",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_5_1",
+            "depannage_pc200@2.1#para_4_2",
+            "depannage_pc750@2.1#para_4_2"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_4_2",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A06",
+          "condition": "with_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant rouge DÉFAUT est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.5212,
+          "mrr@10": 0.3333,
+          "top5": [
+            "depannage_pc500@2.1#page_5",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_5_1",
+            "manuel_pc500@3.0#page_2",
+            "depannage_pc500@2.1#page_2"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_5_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A06",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant rouge DÉFAUT est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4367,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_pc500@2.1#para_5_1",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_4_2",
+            "depannage_pc200@2.1#para_5_1",
+            "depannage_pc750@2.1#para_5_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_5_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/alimentation",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Alimentation » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8403,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_cv110@1.0#table_2_1",
+            "schema_elec_cv110@1.0#page_2",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "manuel_cv110@3.0#page_1",
+            "manuel_cv110@3.0#para_1_4"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/alimentation",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Alimentation » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7985,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_cv110@1.0#table_2_1",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#para_2_1",
+            "depannage_cv110@2.1#para_4_2",
+            "manuel_cv110@3.0#para_1_4"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/contacteur",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Contacteurs KM1, KM2, KM3 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.846,
+          "mrr@10": 0.5,
+          "top5": [
+            "schema_elec_cv110@1.0#page_2",
+            "schema_elec_cv110@1.0#table_2_1",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "manuel_cv110@3.0#page_1",
+            "schema_elec_cv110@1.0#para_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/contacteur",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Contacteurs KM1, KM2, KM3 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5627,
+          "mrr@10": 0.5,
+          "top5": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#table_2_1",
+            "schema_elec_cv110@1.0#para_2_1",
+            "schema_elec_cv55@1.0#table_2_1",
+            "schema_elec_cv75@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/demarrage",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Mode de démarrage » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8403,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_cv110@1.0#table_2_1",
+            "schema_elec_cv110@1.0#page_2",
+            "manuel_cv110@3.0#page_1",
+            "manuel_cv110@3.0#para_1_4",
+            "schema_elec_cv110@1.0#figure_1_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/demarrage",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Mode de démarrage » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6388,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_cv110@1.0#table_2_1",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "manuel_cv110@3.0#para_1_4",
+            "schema_elec_cv75@1.0#table_2_1",
+            "schema_elec_cv160@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/disjoncteur",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Calibre du disjoncteur général Q1 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8774,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_cv110@1.0#table_2_1",
+            "schema_elec_cv110@1.0#page_2",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "manuel_cv110@3.0#page_1",
+            "schema_elec_cv110@1.0#page_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/disjoncteur",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Calibre du disjoncteur général Q1 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7123,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_cv110@1.0#table_2_1",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "manuel_cv110@3.0#table_1_1",
+            "schema_elec_cv55@1.0#table_2_1",
+            "schema_elec_cv75@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/relais_thermique",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Réglage du relais thermique F2 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7968,
+          "mrr@10": 0.5,
+          "top5": [
+            "schema_elec_cv110@1.0#page_2",
+            "schema_elec_cv110@1.0#table_2_1",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "manuel_cv110@3.0#page_1",
+            "schema_elec_cv110@1.0#para_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/relais_thermique",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Réglage du relais thermique F2 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8215,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#table_2_1",
+            "schema_elec_cv110@1.0#para_2_1",
+            "schema_elec_cv160@1.0#figure_1_1",
+            "schema_elec_cv55@1.0#para_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/section_cable",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Section des câbles d'alimentation » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.9639,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_cv110@1.0#table_2_1",
+            "schema_elec_cv110@1.0#page_2",
+            "manuel_cv110@3.0#page_1",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#para_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/CV-110/section_cable",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique du CV-110 : quelle est la valeur de « Section des câbles d'alimentation » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7985,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_cv110@1.0#table_2_1",
+            "schema_elec_cv110@1.0#figure_1_1",
+            "schema_elec_cv110@1.0#para_2_1",
+            "manuel_cv110@3.0#table_1_1",
+            "schema_elec_cv160@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_cv110@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/alimentation",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Alimentation » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8403,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#table_2_1",
+            "schema_elec_pc500@1.0#page_2",
+            "schema_elec_pc500@1.0#figure_1_1",
+            "manuel_pc500@3.0#page_1",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/alimentation",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Alimentation » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6388,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#table_2_1",
+            "schema_elec_pc500@1.0#figure_1_1",
+            "manuel_pc500@3.0#para_1_4",
+            "schema_elec_pc200@1.0#table_2_1",
+            "schema_elec_pc500@1.0#page_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/contacteur",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Contacteur KM1 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.9639,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#table_2_1",
+            "schema_elec_pc500@1.0#page_2",
+            "schema_elec_pc500@1.0#figure_1_1",
+            "manuel_pc500@3.0#page_1",
+            "schema_elec_pc500@1.0#para_2_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/contacteur",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Contacteur KM1 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7985,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#table_2_1",
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc500@1.0#para_2_1",
+            "schema_elec_pc750@1.0#figure_1_1",
+            "schema_elec_pc200@1.0#table_2_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/demarrage",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Mode de démarrage » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8403,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#table_2_1",
+            "schema_elec_pc500@1.0#page_2",
+            "manuel_pc500@3.0#page_1",
+            "manuel_pc500@3.0#para_1_4",
+            "schema_elec_pc500@1.0#figure_1_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/demarrage",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Mode de démarrage » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6388,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#table_2_1",
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc750@1.0#table_2_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_2_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/disjoncteur",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Calibre du disjoncteur moteur Q1 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7929,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#table_2_1",
+            "schema_elec_pc500@1.0#page_2",
+            "schema_elec_pc500@1.0#figure_1_1",
+            "manuel_pc500@3.0#page_1",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/disjoncteur",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Calibre du disjoncteur moteur Q1 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7968,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#table_2_1",
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc200@1.0#table_2_1",
+            "schema_elec_pc750@1.0#table_2_1",
+            "schema_elec_pc500@1.0#page_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/relais_thermique",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Réglage du relais thermique F2 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7968,
+          "mrr@10": 0.5,
+          "top5": [
+            "schema_elec_pc500@1.0#page_2",
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc500@1.0#table_2_1",
+            "manuel_pc500@3.0#page_1",
+            "schema_elec_pc500@1.0#para_2_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/relais_thermique",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Réglage du relais thermique F2 » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8215,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc500@1.0#table_2_1",
+            "schema_elec_pc500@1.0#para_2_1",
+            "schema_elec_pc750@1.0#figure_1_1",
+            "schema_elec_pc200@1.0#figure_1_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#figure_1_1",
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/section_cable",
+          "condition": "with_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Section des câbles d'alimentation » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8403,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#table_2_1",
+            "schema_elec_pc500@1.0#page_2",
+            "manuel_pc500@3.0#page_1",
+            "schema_elec_pc500@1.0#figure_1_1",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "electrical/PC-500/section_cable",
+          "condition": "no_model_filter",
+          "kind": "electrical",
+          "question": "Schéma électrique de la PC-500 : quelle est la valeur de « Section des câbles d'alimentation » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6388,
+          "mrr@10": 1.0,
+          "top5": [
+            "schema_elec_pc500@1.0#table_2_1",
+            "schema_elec_pc500@1.0#figure_1_1",
+            "manuel_pc500@3.0#para_1_4",
+            "schema_elec_pc500@1.0#page_1",
+            "manuel_pc500@3.0#table_1_1"
+          ],
+          "gold": [
+            "schema_elec_pc500@1.0#table_2_1"
+          ]
+        },
+        {
+          "query_id": "panel/CV-110",
+          "condition": "with_model_filter",
+          "kind": "panel",
+          "question": "À quoi ressemble le panneau de commande du CV-110 ?",
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.4453,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_cv110@3.0#page_2",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#para_3_3",
+            "manuel_cv110@3.0#page_3",
+            "manuel_cv110@3.0#page_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv110@3.0#para_2_1"
+          ]
+        },
+        {
+          "query_id": "panel/CV-110",
+          "condition": "no_model_filter",
+          "kind": "panel",
+          "question": "À quoi ressemble le panneau de commande du CV-110 ?",
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.6063,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_cv110@3.0#page_2",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#para_3_3",
+            "depannage_cv110@2.1#para_1_2",
+            "depannage_cv110@2.1#page_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#figure_1_1",
+            "manuel_cv110@3.0#figure_2_1",
+            "manuel_cv110@3.0#para_2_1"
+          ]
+        },
+        {
+          "query_id": "panel/PC-500",
+          "condition": "with_model_filter",
+          "kind": "panel",
+          "question": "À quoi ressemble le panneau de commande de la PC-500 ?",
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.4453,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_pc500@3.0#page_2",
+            "manuel_pc500@3.0#para_2_1",
+            "manuel_pc500@3.0#para_3_3",
+            "manuel_pc500@3.0#page_3",
+            "manuel_pc500@3.0#page_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#para_2_1"
+          ]
+        },
+        {
+          "query_id": "panel/PC-500",
+          "condition": "no_model_filter",
+          "kind": "panel",
+          "question": "À quoi ressemble le panneau de commande de la PC-500 ?",
+          "recall@5": 0.6666666666666666,
+          "ndcg@5": 0.7516,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#para_2_1",
+            "manuel_pc500@3.0#para_3_3",
+            "manuel_pc500@3.0#figure_2_1",
+            "depannage_pc500@2.1#para_1_2",
+            "depannage_pc500@2.1#page_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#figure_1_1",
+            "manuel_pc500@3.0#figure_2_1",
+            "manuel_pc500@3.0#para_2_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/controle_soupape/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Contrôle de la soupape de sécurité et du pressostat » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7912,
+          "mrr@10": 0.5,
+          "top5": [
+            "maintenance_cv110@1.4#page_3",
+            "maintenance_cv110@1.4#para_3_1",
+            "maintenance_cv110@1.4#page_1",
+            "maintenance_cv110@1.4#table_1_1",
+            "manuel_cv110@3.0#page_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_3_1",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/controle_soupape/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Contrôle de la soupape de sécurité et du pressostat » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7123,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_3_1",
+            "maintenance_cv110@1.4#table_1_1",
+            "maintenance_cv160@1.4#para_3_1",
+            "maintenance_cv55@1.4#para_3_1",
+            "maintenance_cv75@1.4#para_3_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_3_1",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/controle_soupape/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Contrôle de la soupape de sécurité et du pressostat » sur le CV-110, quelle est la valeur de « Pression de tarage de la soupape de sécurité » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8403,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_3_1",
+            "maintenance_cv110@1.4#page_3",
+            "depannage_cv110@2.1#para_3_2",
+            "depannage_cv110@2.1#page_3",
+            "manuel_cv110@3.0#page_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_3_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/controle_soupape/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Contrôle de la soupape de sécurité et du pressostat » sur le CV-110, quelle est la valeur de « Pression de tarage de la soupape de sécurité » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6388,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_3_1",
+            "maintenance_cv160@1.4#para_3_1",
+            "maintenance_cv75@1.4#para_3_1",
+            "maintenance_cv55@1.4#para_3_1",
+            "depannage_cv110@2.1#para_3_2"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_3_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/filtre_air/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Remplacement de la cartouche du filtre à air » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.9563,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_1",
+            "maintenance_cv110@1.4#page_2",
+            "maintenance_cv110@1.4#page_1",
+            "maintenance_cv110@1.4#table_1_1",
+            "maintenance_cv110@1.4#para_1_3"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_1",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/filtre_air/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Remplacement de la cartouche du filtre à air » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.906,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_1",
+            "maintenance_cv110@1.4#table_1_1",
+            "maintenance_cv110@1.4#para_1_3",
+            "depannage_cv110@2.1#para_4_1",
+            "maintenance_cv110@1.4#para_2_2"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_1",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/filtre_air/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Remplacement de la cartouche du filtre à air » sur le CV-110, quelle est la valeur de « Couple de serrage du couvercle » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7387,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_1",
+            "maintenance_cv110@1.4#page_2",
+            "manuel_cv110@3.0#page_1",
+            "depannage_cv110@2.1#para_3_3",
+            "maintenance_cv110@1.4#page_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/filtre_air/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Remplacement de la cartouche du filtre à air » sur le CV-110, quelle est la valeur de « Couple de serrage du couvercle » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5615,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_1",
+            "maintenance_cv75@1.4#para_2_1",
+            "maintenance_cv160@1.4#para_2_1",
+            "maintenance_cv55@1.4#para_2_1",
+            "depannage_cv110@2.1#para_3_3"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/nettoyage_refroidisseur/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Nettoyage du refroidisseur huile/air » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8718,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_3",
+            "maintenance_cv110@1.4#page_1",
+            "maintenance_cv110@1.4#page_2",
+            "maintenance_cv110@1.4#table_1_1",
+            "depannage_cv110@2.1#page_2"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_3",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/nettoyage_refroidisseur/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Nettoyage du refroidisseur huile/air » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8215,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_3",
+            "maintenance_cv110@1.4#table_1_1",
+            "maintenance_cv110@1.4#para_2_1",
+            "maintenance_cv55@1.4#para_2_3",
+            "maintenance_cv160@1.4#para_2_3"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_3",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/nettoyage_refroidisseur/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Nettoyage du refroidisseur huile/air » sur le CV-110, quelle est la valeur de « Pression maximale de l'air de soufflage » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7387,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_3",
+            "maintenance_cv110@1.4#page_2",
+            "depannage_cv110@2.1#page_2",
+            "depannage_cv110@2.1#page_3",
+            "manuel_cv110@3.0#page_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_3"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/nettoyage_refroidisseur/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Nettoyage du refroidisseur huile/air » sur le CV-110, quelle est la valeur de « Pression maximale de l'air de soufflage » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5615,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_3",
+            "maintenance_cv160@1.4#para_2_3",
+            "maintenance_cv75@1.4#para_2_3",
+            "maintenance_cv55@1.4#para_2_3",
+            "depannage_cv110@2.1#table_2_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_3"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/separateur_huile/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Remplacement du séparateur d'huile » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.9467,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_2",
+            "maintenance_cv110@1.4#page_2",
+            "maintenance_cv110@1.4#page_1",
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv110@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_2",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/separateur_huile/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Remplacement du séparateur d'huile » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7929,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_2",
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv110@1.4#table_1_1",
+            "depannage_cv110@2.1#para_4_1",
+            "maintenance_cv160@1.4#para_2_2"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_2",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/separateur_huile/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Remplacement du séparateur d'huile » sur le CV-110, quelle est la valeur de « Perte de charge maximale du séparateur » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7387,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_2",
+            "maintenance_cv110@1.4#page_2",
+            "depannage_cv110@2.1#para_4_2",
+            "manuel_cv110@3.0#page_1",
+            "depannage_cv110@2.1#page_4"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_2"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/separateur_huile/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Remplacement du séparateur d'huile » sur le CV-110, quelle est la valeur de « Perte de charge maximale du séparateur » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5615,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_2_2",
+            "maintenance_cv160@1.4#para_2_2",
+            "maintenance_cv55@1.4#para_2_2",
+            "maintenance_cv75@1.4#para_2_2",
+            "depannage_cv110@2.1#para_4_2"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_2_2"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/vidange_huile/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Vidange de l'huile et remplacement du filtre à huile » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7929,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv110@1.4#page_1",
+            "maintenance_cv110@1.4#table_1_1",
+            "depannage_cv110@2.1#para_4_1",
+            "maintenance_cv110@1.4#page_2"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/vidange_huile/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Vidange de l'huile et remplacement du filtre à huile » sur le CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6551,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_1_3",
+            "depannage_cv110@2.1#para_4_1",
+            "maintenance_cv110@1.4#table_1_1",
+            "maintenance_cv110@1.4#para_2_2",
+            "maintenance_cv110@1.4#para_2_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv110@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/vidange_huile/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Vidange de l'huile et remplacement du filtre à huile » sur le CV-110, quelle est la valeur de « Volume d'huile à remettre » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6663,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv110@1.4#page_1",
+            "manuel_cv110@3.0#page_1",
+            "manuel_cv110@3.0#table_1_1",
+            "maintenance_cv110@1.4#page_2"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_1_3"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/vidange_huile/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Vidange de l'huile et remplacement du filtre à huile » sur le CV-110, quelle est la valeur de « Volume d'huile à remettre » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5065,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv55@1.4#para_1_3",
+            "maintenance_cv160@1.4#para_1_3",
+            "maintenance_cv75@1.4#para_1_3",
+            "manuel_cv110@3.0#table_1_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_1_3"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/alignement/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Contrôle de l'alignement de l'accouplement » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8718,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_2",
+            "maintenance_pc500@1.4#page_2",
+            "maintenance_pc500@1.4#page_1",
+            "maintenance_pc500@1.4#table_1_1",
+            "manuel_pc500@3.0#page_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_2",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/alignement/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Contrôle de l'alignement de l'accouplement » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7492,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_2",
+            "maintenance_pc350@1.4#para_2_2",
+            "maintenance_pc500@1.4#table_1_1",
+            "maintenance_pc500@1.4#para_2_1",
+            "maintenance_pc750@1.4#para_2_2"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_2",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/alignement/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Contrôle de l'alignement de l'accouplement » sur la PC-500, quelle est la valeur de « Tolérance d'alignement » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7387,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_2",
+            "maintenance_pc500@1.4#page_2",
+            "manuel_pc500@3.0#page_1",
+            "maintenance_pc500@1.4#page_1",
+            "depannage_pc500@2.1#page_5"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_2"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/alignement/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Contrôle de l'alignement de l'accouplement » sur la PC-500, quelle est la valeur de « Tolérance d'alignement » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5615,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_2",
+            "maintenance_pc350@1.4#para_2_2",
+            "maintenance_pc200@1.4#para_2_2",
+            "maintenance_pc750@1.4#para_2_2",
+            "maintenance_pc500@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_2"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/filtre_aspiration/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Nettoyage du filtre d'aspiration » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8718,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_3",
+            "maintenance_pc500@1.4#page_1",
+            "maintenance_pc500@1.4#page_2",
+            "maintenance_pc500@1.4#table_1_1",
+            "manuel_pc500@3.0#page_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_3",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/filtre_aspiration/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Nettoyage du filtre d'aspiration » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8063,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_3",
+            "maintenance_pc500@1.4#table_1_1",
+            "maintenance_pc200@1.4#para_2_3",
+            "maintenance_pc500@1.4#para_1_3",
+            "maintenance_pc750@1.4#para_2_3"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_3",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/filtre_aspiration/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Nettoyage du filtre d'aspiration » sur la PC-500, quelle est la valeur de « Perte de charge maximale du filtre » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7387,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_3",
+            "maintenance_pc500@1.4#page_2",
+            "manuel_pc500@3.0#page_1",
+            "maintenance_pc500@1.4#page_1",
+            "manuel_pc500@3.0#table_1_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_3"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/filtre_aspiration/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Nettoyage du filtre d'aspiration » sur la PC-500, quelle est la valeur de « Perte de charge maximale du filtre » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5615,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_3",
+            "maintenance_pc200@1.4#para_2_3",
+            "maintenance_pc750@1.4#para_2_3",
+            "maintenance_pc350@1.4#para_2_3",
+            "maintenance_pc500@1.4#table_1_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_3"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/garniture/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Contrôle et remplacement de la garniture mécanique » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.8718,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_1",
+            "maintenance_pc500@1.4#page_2",
+            "maintenance_pc500@1.4#page_1",
+            "maintenance_pc500@1.4#table_1_1",
+            "manuel_pc500@3.0#page_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_1",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/garniture/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Contrôle et remplacement de la garniture mécanique » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7123,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_1",
+            "maintenance_pc500@1.4#table_1_1",
+            "maintenance_pc750@1.4#para_2_1",
+            "maintenance_pc350@1.4#para_2_1",
+            "maintenance_pc200@1.4#para_2_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_1",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/garniture/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Contrôle et remplacement de la garniture mécanique » sur la PC-500, quelle est la valeur de « Fuite admissible » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7387,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_1",
+            "maintenance_pc500@1.4#page_2",
+            "manuel_pc500@3.0#page_1",
+            "maintenance_pc500@1.4#page_1",
+            "maintenance_pc500@1.4#para_3_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/garniture/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Contrôle et remplacement de la garniture mécanique » sur la PC-500, quelle est la valeur de « Fuite admissible » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5615,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_2_1",
+            "maintenance_pc750@1.4#para_2_1",
+            "maintenance_pc350@1.4#para_2_1",
+            "maintenance_pc200@1.4#para_2_1",
+            "maintenance_pc500@1.4#para_3_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_2_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/lubrification/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Lubrification des roulements » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7123,
+          "mrr@10": 0.5,
+          "top5": [
+            "maintenance_pc500@1.4#page_1",
+            "maintenance_pc500@1.4#para_1_3",
+            "maintenance_pc500@1.4#table_1_1",
+            "manuel_pc500@3.0#page_1",
+            "maintenance_pc500@1.4#page_2"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_1_3",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/lubrification/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Lubrification des roulements » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7123,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_1_3",
+            "maintenance_pc500@1.4#table_1_1",
+            "maintenance_pc750@1.4#para_1_3",
+            "maintenance_pc500@1.4#para_2_1",
+            "maintenance_pc350@1.4#para_1_3"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_1_3",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/lubrification/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Lubrification des roulements » sur la PC-500, quelle est la valeur de « Quantité de graisse par palier » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6663,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_1_3",
+            "maintenance_pc500@1.4#page_1",
+            "depannage_pc500@2.1#page_2",
+            "manuel_pc500@3.0#page_1",
+            "depannage_pc500@2.1#para_2_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_1_3"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/lubrification/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Lubrification des roulements » sur la PC-500, quelle est la valeur de « Quantité de graisse par palier » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5065,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_1_3",
+            "maintenance_pc750@1.4#para_1_3",
+            "maintenance_pc350@1.4#para_1_3",
+            "maintenance_pc200@1.4#para_1_3",
+            "depannage_pc500@2.1#para_2_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_1_3"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/verification_vannes/interval",
+          "condition": "with_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Vérification des vannes et du circuit de refoulement » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7912,
+          "mrr@10": 0.5,
+          "top5": [
+            "maintenance_pc500@1.4#page_3",
+            "maintenance_pc500@1.4#para_3_1",
+            "maintenance_pc500@1.4#page_1",
+            "maintenance_pc500@1.4#table_1_1",
+            "manuel_pc500@3.0#page_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_3_1",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/verification_vannes/interval",
+          "condition": "no_model_filter",
+          "kind": "procedure_interval",
+          "question": "Tous les combien d'heures faut-il faire « Vérification des vannes et du circuit de refoulement » sur la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7123,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_3_1",
+            "maintenance_pc500@1.4#table_1_1",
+            "maintenance_pc750@1.4#para_3_1",
+            "maintenance_pc200@1.4#para_3_1",
+            "maintenance_pc350@1.4#para_3_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_3_1",
+            "maintenance_pc500@1.4#table_1_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/verification_vannes/param",
+          "condition": "with_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Vérification des vannes et du circuit de refoulement » sur la PC-500, quelle est la valeur de « Couple de serrage des brides » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7224,
+          "mrr@10": 0.5,
+          "top5": [
+            "maintenance_pc500@1.4#page_3",
+            "maintenance_pc500@1.4#para_3_1",
+            "manuel_pc500@3.0#page_1",
+            "maintenance_pc500@1.4#page_1",
+            "depannage_pc500@2.1#page_3"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_3_1"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/verification_vannes/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Vérification des vannes et du circuit de refoulement » sur la PC-500, quelle est la valeur de « Couple de serrage des brides » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6388,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_3_1",
+            "maintenance_pc200@1.4#para_3_1",
+            "maintenance_pc750@1.4#para_3_1",
+            "maintenance_pc350@1.4#para_3_1",
+            "depannage_pc500@2.1#para_3_2"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_3_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/debit_air",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Débit d'air restitué du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6995,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_cv110@3.0#page_1",
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv110@3.0#para_1_4",
+            "manuel_cv110@3.0#page_3",
+            "maintenance_cv110@1.4#page_2"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/debit_air",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Débit d'air restitué du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6663,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv110@3.0#para_1_4",
+            "maintenance_cv110@1.4#para_1_3",
+            "depannage_cv110@2.1#table_2_1",
+            "manuel_cv160@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/masse",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Masse du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6995,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_cv110@3.0#page_1",
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv110@3.0#para_1_4",
+            "manuel_cv110@3.0#page_3",
+            "maintenance_cv110@1.4#page_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/masse",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Masse du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6663,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv110@3.0#para_1_4",
+            "depannage_cv110@2.1#table_2_1",
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv110@1.4#page_2"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/niveau_sonore",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Niveau sonore à 1 m du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6995,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_cv110@3.0#page_1",
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv110@3.0#para_1_4",
+            "maintenance_cv110@1.4#page_1",
+            "depannage_cv110@2.1#table_2_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/niveau_sonore",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Niveau sonore à 1 m du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6045,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv160@3.0#table_1_1",
+            "manuel_cv75@3.0#table_1_1",
+            "manuel_cv55@3.0#table_1_1",
+            "manuel_cv110@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/pression_service",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Pression de service du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5728,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_cv110@3.0#page_1",
+            "manuel_cv110@3.0#table_1_1",
+            "depannage_cv110@2.1#table_2_1",
+            "depannage_cv110@2.1#page_2",
+            "maintenance_cv110@1.4#para_3_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/pression_service",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Pression de service du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5065,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_cv110@3.0#table_1_1",
+            "depannage_cv110@2.1#table_2_1",
+            "maintenance_cv110@1.4#para_3_1",
+            "maintenance_cv110@1.4#page_3",
+            "depannage_cv110@2.1#para_3_2"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/puissance_moteur",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Puissance moteur du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7929,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv110@3.0#page_1",
+            "manuel_cv110@3.0#para_1_4",
+            "depannage_cv110@2.1#page_2",
+            "manuel_cv110@3.0#page_3"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/puissance_moteur",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Puissance moteur du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6663,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv110@3.0#para_1_4",
+            "depannage_cv110@2.1#table_2_1",
+            "maintenance_cv110@1.4#table_1_1",
+            "maintenance_cv110@1.4#para_2_2"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/vitesse",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Vitesse de rotation du moteur du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6995,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_cv110@3.0#page_1",
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv110@3.0#para_1_4",
+            "depannage_cv110@2.1#table_2_1",
+            "maintenance_cv110@1.4#table_1_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/vitesse",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Vitesse de rotation du moteur du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6663,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_cv110@3.0#table_1_1",
+            "manuel_cv110@3.0#para_1_4",
+            "depannage_cv110@2.1#table_2_1",
+            "maintenance_cv110@1.4#table_1_1",
+            "maintenance_cv110@1.4#para_3_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/volume_huile",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Volume d'huile du circuit du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6708,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_cv110@3.0#page_1",
+            "manuel_cv110@3.0#table_1_1",
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv110@1.4#page_1",
+            "manuel_cv110@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/volume_huile",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Volume d'huile du circuit du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6332,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_cv110@3.0#table_1_1",
+            "maintenance_cv110@1.4#para_1_3",
+            "manuel_cv110@3.0#para_1_4",
+            "maintenance_cv110@1.4#para_2_2",
+            "manuel_cv160@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/debit_nominal",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Débit nominal de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6995,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_pc500@3.0#page_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#page_3"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/debit_nominal",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Débit nominal de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6332,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#para_1_4",
+            "depannage_pc500@2.1#table_2_1",
+            "manuel_pc200@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/diametre_roue",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Diamètre de la roue de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6995,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_pc500@3.0#page_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4",
+            "manuel_pc500@3.0#page_3",
+            "maintenance_pc500@1.4#page_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/diametre_roue",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Diamètre de la roue de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6663,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4",
+            "depannage_pc500@2.1#table_2_1",
+            "manuel_pc200@3.0#table_1_1",
+            "manuel_pc750@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/hauteur_manometrique",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Hauteur manométrique totale de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.7754,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#page_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc500@3.0#para_1_4",
+            "manuel_pc500@3.0#page_3"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/hauteur_manometrique",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Hauteur manométrique totale de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6045,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#figure_3_1",
+            "manuel_pc200@3.0#table_1_1",
+            "manuel_pc750@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/masse",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Masse à vide de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6995,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_pc500@3.0#page_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4",
+            "manuel_pc500@3.0#page_3",
+            "maintenance_pc500@1.4#page_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/masse",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Masse à vide de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6663,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4",
+            "depannage_pc500@2.1#table_2_1",
+            "manuel_pc200@3.0#table_1_1",
+            "manuel_pc500@3.0#para_2_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/pression_max",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Pression maximale de service de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6708,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_pc500@3.0#page_1",
+            "manuel_pc500@3.0#table_1_1",
+            "depannage_pc500@2.1#table_2_1",
+            "maintenance_pc500@1.4#para_2_3",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/pression_max",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Pression maximale de service de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5065,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#table_1_1",
+            "maintenance_pc500@1.4#para_2_3",
+            "depannage_pc500@2.1#table_2_1",
+            "depannage_pc500@2.1#para_3_2",
+            "manuel_pc200@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/puissance_moteur",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Puissance moteur de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6995,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_pc500@3.0#page_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4",
+            "depannage_pc500@2.1#table_2_1",
+            "depannage_pc500@2.1#page_2"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/puissance_moteur",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Puissance moteur de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6663,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4",
+            "depannage_pc500@2.1#table_2_1",
+            "maintenance_pc500@1.4#table_1_1",
+            "manuel_pc500@3.0#figure_3_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/temperature_fluide_max",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Température maximale du fluide pompé de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6708,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_pc500@3.0#page_1",
+            "manuel_pc500@3.0#table_1_1",
+            "depannage_pc500@2.1#table_2_1",
+            "depannage_pc500@2.1#page_2",
+            "manuel_pc500@3.0#para_1_4"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/temperature_fluide_max",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Température maximale du fluide pompé de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5065,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#table_1_1",
+            "depannage_pc500@2.1#table_2_1",
+            "depannage_pc500@2.1#para_3_1",
+            "depannage_pc500@2.1#para_2_1",
+            "manuel_pc200@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/vitesse",
+          "condition": "with_model_filter",
+          "kind": "spec",
+          "question": "Vitesse de rotation de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6995,
+          "mrr@10": 0.5,
+          "top5": [
+            "manuel_pc500@3.0#page_1",
+            "manuel_pc500@3.0#table_1_1",
+            "manuel_pc500@3.0#para_1_4",
+            "depannage_pc500@2.1#page_5",
+            "depannage_pc500@2.1#table_2_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/vitesse",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Vitesse de rotation de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.6156,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#table_1_1",
+            "depannage_pc500@2.1#table_2_1",
+            "maintenance_pc500@1.4#table_1_1",
+            "manuel_pc500@3.0#para_1_4",
+            "manuel_pc500@3.0#figure_3_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "unanswerable/val/1",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "manuel_pc200@3.0#para_2_1"
+          ],
+          "top1_score": 0.024046428501605988
+        },
+        {
+          "query_id": "unanswerable/val/1",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "manuel_pc200@3.0#para_2_1"
+          ],
+          "top1_score": 0.024046428501605988
+        },
+        {
+          "query_id": "unanswerable/val/2",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "manuel_cv55@3.0#para_2_1"
+          ],
+          "top1_score": 0.021861039102077484
+        },
+        {
+          "query_id": "unanswerable/val/2",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "manuel_cv55@3.0#para_2_1"
+          ],
+          "top1_score": 0.021861039102077484
+        },
+        {
+          "query_id": "unanswerable/val/3",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "manuel_pc500@3.0#table_1_1"
+          ],
+          "top1_score": 0.12383875995874405
+        },
+        {
+          "query_id": "unanswerable/val/3",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "manuel_pc500@3.0#table_1_1"
+          ],
+          "top1_score": 0.12383875995874405
+        },
+        {
+          "query_id": "unanswerable/val/4",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "depannage_pc350@2.1#para_3_2"
+          ],
+          "top1_score": 0.0006347403977997601
+        },
+        {
+          "query_id": "unanswerable/val/4",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "depannage_pc350@2.1#para_3_2"
+          ],
+          "top1_score": 0.0006347403977997601
+        },
+        {
+          "query_id": "unanswerable/val/5",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "maintenance_cv55@1.4#para_2_1"
+          ],
+          "top1_score": 0.00018843346333596855
+        },
+        {
+          "query_id": "unanswerable/val/5",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "maintenance_cv55@1.4#para_2_1"
+          ],
+          "top1_score": 0.00018843346333596855
+        },
+        {
+          "query_id": "unanswerable/val/6",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "maintenance_pc750@1.4#para_3_1"
+          ],
+          "top1_score": 0.0044820974580943584
+        },
+        {
+          "query_id": "unanswerable/val/6",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "maintenance_pc750@1.4#para_3_1"
+          ],
+          "top1_score": 0.0044820974580943584
+        },
+        {
+          "query_id": "unanswerable/val/7",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "manuel_cv110@3.0#para_1_4"
+          ],
+          "top1_score": 0.2192222774028778
+        },
+        {
+          "query_id": "unanswerable/val/7",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "manuel_cv110@3.0#para_1_4"
+          ],
+          "top1_score": 0.2192222774028778
+        },
+        {
+          "query_id": "unanswerable/val/8",
+          "condition": "with_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "fiche_intervention_scan@1.0#page_1"
+          ],
+          "top1_score": 1.811457514122594e-05
+        },
+        {
+          "query_id": "unanswerable/val/8",
+          "condition": "no_model_filter",
+          "kind": "unanswerable",
+          "top1": [
+            "fiche_intervention_scan@1.0#page_1"
+          ],
+          "top1_score": 1.811457514122594e-05
+        }
+      ],
+      "reranker_version": "BAAI/bge-reranker-v2-m3@953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "worst": [
+        {
+          "query_id": "alarm/CV-110/A06",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant rouge DÉFAUT est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4367,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_cv110@2.1#para_4_2",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv55@2.1#para_4_2",
+            "depannage_cv160@2.1#para_4_2"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_4_2",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A05",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant rouge DÉFAUT est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4367,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_pc500@2.1#para_4_2",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_5_1",
+            "depannage_pc200@2.1#para_4_2",
+            "depannage_pc750@2.1#para_4_2"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_4_2",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A06",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant rouge DÉFAUT est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.4367,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_pc500@2.1#para_5_1",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_4_2",
+            "depannage_pc200@2.1#para_5_1",
+            "depannage_pc750@2.1#para_5_1"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_5_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "procedure/CV-110/vidange_huile/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Vidange de l'huile et remplacement du filtre à huile » sur le CV-110, quelle est la valeur de « Volume d'huile à remettre » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5065,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_cv110@1.4#para_1_3",
+            "maintenance_cv55@1.4#para_1_3",
+            "maintenance_cv160@1.4#para_1_3",
+            "maintenance_cv75@1.4#para_1_3",
+            "manuel_cv110@3.0#table_1_1"
+          ],
+          "gold": [
+            "maintenance_cv110@1.4#para_1_3"
+          ]
+        },
+        {
+          "query_id": "procedure/PC-500/lubrification/param",
+          "condition": "no_model_filter",
+          "kind": "procedure_param",
+          "question": "Pour « Lubrification des roulements » sur la PC-500, quelle est la valeur de « Quantité de graisse par palier » ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5065,
+          "mrr@10": 1.0,
+          "top5": [
+            "maintenance_pc500@1.4#para_1_3",
+            "maintenance_pc750@1.4#para_1_3",
+            "maintenance_pc350@1.4#para_1_3",
+            "maintenance_pc200@1.4#para_1_3",
+            "depannage_pc500@2.1#para_2_1"
+          ],
+          "gold": [
+            "maintenance_pc500@1.4#para_1_3"
+          ]
+        },
+        {
+          "query_id": "spec/CV-110/pression_service",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Pression de service du CV-110 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5065,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_cv110@3.0#table_1_1",
+            "depannage_cv110@2.1#table_2_1",
+            "maintenance_cv110@1.4#para_3_1",
+            "maintenance_cv110@1.4#page_3",
+            "depannage_cv110@2.1#para_3_2"
+          ],
+          "gold": [
+            "manuel_cv110@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/pression_max",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Pression maximale de service de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5065,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#table_1_1",
+            "maintenance_pc500@1.4#para_2_3",
+            "depannage_pc500@2.1#table_2_1",
+            "depannage_pc500@2.1#para_3_2",
+            "manuel_pc200@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "spec/PC-500/temperature_fluide_max",
+          "condition": "no_model_filter",
+          "kind": "spec",
+          "question": "Température maximale du fluide pompé de la PC-500 ?",
+          "recall@5": 1.0,
+          "ndcg@5": 0.5065,
+          "mrr@10": 1.0,
+          "top5": [
+            "manuel_pc500@3.0#table_1_1",
+            "depannage_pc500@2.1#table_2_1",
+            "depannage_pc500@2.1#para_3_1",
+            "depannage_pc500@2.1#para_2_1",
+            "manuel_pc200@3.0#table_1_1"
+          ],
+          "gold": [
+            "manuel_pc500@3.0#table_1_1"
+          ]
+        },
+        {
+          "query_id": "alarm/PC-500/A04",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur la PC-500, le voyant bleu NIVEAU est allumé en continu : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.5212,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_pc500@2.1#para_4_1",
+            "manuel_pc500@3.0#para_2_1",
+            "depannage_pc500@2.1#para_1_2",
+            "depannage_pc200@2.1#para_4_1",
+            "depannage_pc500@2.1#para_4_2"
+          ],
+          "gold": [
+            "depannage_pc500@2.1#para_4_1",
+            "depannage_pc500@2.1#table_2_1"
+          ]
+        },
+        {
+          "query_id": "alarm/CV-110/A02",
+          "condition": "no_model_filter",
+          "kind": "alarm",
+          "question": "Sur le CV-110, le voyant orange TEMP est clignotant : qu'est-ce que cela indique ?",
+          "recall@5": 0.5,
+          "ndcg@5": 0.5308,
+          "mrr@10": 1.0,
+          "top5": [
+            "depannage_cv110@2.1#para_3_1",
+            "manuel_cv110@3.0#para_2_1",
+            "manuel_cv110@3.0#page_2",
+            "depannage_cv110@2.1#para_2_1",
+            "depannage_cv160@2.1#para_3_1"
+          ],
+          "gold": [
+            "depannage_cv110@2.1#para_3_1",
+            "depannage_cv110@2.1#table_2_1"
+          ]
+        }
+      ]
+    }
+  }
+}
