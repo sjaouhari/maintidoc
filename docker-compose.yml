@@ -1,7 +1,7 @@
 # MaintiDoc — Docker Compose.
 # `make up` starts the infrastructure; `make ingest` and `make eval-retrieval` run one-off jobs
-# in the application image (profile "jobs"); `make app` adds the API and the interface
-# (profile "app").
+# in the application image (profile "jobs"); `make app` adds the demo maintenance MCP server,
+# the API and the interface (profile "app").
 # Ports are bound to 127.0.0.1 only: nothing is exposed on the local network.
 # Secrets come from .env (copy .env.example), never from this file.
 name: maintidoc
@@ -65,6 +65,31 @@ services:
       minio: {condition: service_healthy}
     mem_limit: 4g # one model at a time: BGE-M3 (~3 GB), then CLIP (DECISIONS D-033)
 
+  mcp:
+    # Demo maintenance service (FastMCP, streamable HTTP at /mcp), its own SQLite database
+    # seeded from the catalog on first start (V3, L3.2).
+    profiles: ["app"]
+    image: maintidoc-app:${MAINTIDOC_TAG:-latest}
+    command: ["python", "-m", "mcp_maintenance.server"]
+    env_file: .env # JWT_SECRET and APPROVAL_SECRET: the server checks the tokens itself
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8100"
+      MCP_DB_PATH: /app/data/mcp/maintenance.sqlite
+    ports: ["127.0.0.1:8100:8100"]
+    volumes:
+      - ./data/mcp:/app/data/mcp # the maintenance database (tickets survive a restart)
+      - ./data/catalog:/app/data/catalog:ro # seed source
+      - ./src:/app/src:ro
+      - ./services:/app/services:ro
+      - ./configs:/app/configs:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8100), 2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    mem_limit: 256m
+
   api:
     profiles: ["app"]
     image: maintidoc-app:${MAINTIDOC_TAG:-latest}
@@ -74,6 +99,7 @@ services:
     environment:
       <<: *app-env
       RERANKER: ${RERANKER:-base} # none saves ~2 GB on a small laptop
+      MCP_URL: http://mcp:8100/mcp # host `mcp` is on the egress allowlist
     ports: ["127.0.0.1:8000:8000"]
     volumes:
       - ./data/uploads:/app/data/uploads # uploaded PDFs (D-045)
@@ -85,6 +111,7 @@ services:
     depends_on:
       postgres: {condition: service_healthy}
       minio: {condition: service_healthy}
+      mcp: {condition: service_healthy}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 10s

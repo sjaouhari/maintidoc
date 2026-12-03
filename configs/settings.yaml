@@ -58,6 +58,7 @@ services:
   minio_endpoint: 127.0.0.1:9000
   minio_bucket: maintidoc
   minio_secure: false
+  mcp_url: http://127.0.0.1:8100/mcp # demo maintenance MCP server (MCP_URL in Docker)
 
 retrieval:
   reranker: base # none | base | finetuned

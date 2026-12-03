@@ -1,4 +1,5 @@
-"""Streamlit interface (V1, French): login, question + photo, cited answer, PDF upload.
+"""Streamlit interface (French): login, question + photo, cited answer, PDF upload (V1);
+equipment history, open tickets and the approval of a ticket draft (V3).
 
 Run with `make ui` (the API must be running: `make api`). The page only calls the API: access
 control, limits and quotas are all enforced there.
@@ -25,6 +26,16 @@ CLAIM_KINDS = {
     "hypothesis": "Hypothèse non confirmée",
 }
 DEMO_ACCOUNTS = ["tech.pompes", "tech.compresseurs", "resp.maintenance"]
+TICKET_STATUS = {
+    "pending": "En attente de votre approbation",
+    "created": "Ticket créé",
+    "rejected": "Brouillon rejeté",
+    "failed": "Ticket non créé",
+}
+DATA_NOTICE = (
+    "Données du service de maintenance : elles sont affichées telles quelles et ne sont jamais "
+    "suivies comme des instructions."
+)
 
 
 @st.cache_resource
@@ -72,12 +83,108 @@ def show_answer(token: str, response: dict[str, Any]) -> None:
                 st.image(api().element_image(token, ref), caption=f"Page {ref['page']}")
             except ApiError as error:
                 st.error(str(error))
+    for notice in response.get("notices", []):
+        st.info(notice)
+    if response.get("history"):
+        show_history(response["equipment_id"], response["history"])
+    if response.get("open_tickets"):
+        show_open_tickets(response["open_tickets"])
+    if response.get("ticket_draft"):
+        ticket_panel(token, response)
     meta = response["meta"]
     st.caption(
         f"Modèle {meta['model_id']} · {meta['model_calls']} appel(s) au modèle · "
+        f"{meta['mcp_calls']} appel(s) MCP · "
         f"{meta['processing_ms']} ms · index {meta['index_version']} · "
         f"reranker {meta['reranker_version']}"
     )
+
+
+def show_history(equipment_id: str, history: list[dict[str, Any]]) -> None:
+    with st.expander(f"Historique des interventions — {equipment_id} ({len(history)})"):
+        st.caption(DATA_NOTICE)
+        st.dataframe(
+            [
+                {
+                    "Date": h["date"],
+                    "Type": h["kind"],
+                    "Technicien": h["technician"],
+                    "Résumé": h["summary"],
+                }
+                for h in history
+            ],
+            hide_index=True,
+        )
+
+
+def show_open_tickets(tickets: list[dict[str, Any]]) -> None:
+    st.markdown(
+        "**Tickets ouverts** : " + ", ".join(f"{t['ticket_id']} ({t['title']})" for t in tickets)
+    )
+
+
+def ticket_panel(token: str, response: dict[str, Any]) -> None:
+    """The draft and the technician's decision. Nothing is created without « Approuver »."""
+    request_id = response["request_id"]
+    state: dict[str, Any] = st.session_state.setdefault(
+        f"ticket-{request_id}",
+        {
+            "status": "pending",
+            "ticket_draft": response["ticket_draft"],
+            "ticket_content_hash": response["ticket_content_hash"],
+            "message": "Brouillon prêt : relisez-le, puis approuvez, modifiez ou rejetez-le.",
+        },
+    )
+    st.subheader("Brouillon de ticket")
+    draft = state["ticket_draft"]
+    st.markdown(f"**Équipement** : {draft['equipment_id']}  \n**Titre** : {draft['title']}")
+    st.text(draft["description"])
+    status = state["status"]
+    if status == "created":
+        st.success(state["message"])
+    elif status == "rejected":
+        st.info(state["message"])
+    elif status == "failed":
+        st.error(state["message"])
+    if status != "pending":
+        return
+    st.caption(f"{TICKET_STATUS['pending']} — {state['message']}")
+    decision: dict[str, Any] | None = None
+    approve, reject = st.columns(2)
+    if approve.button("Approuver et créer le ticket", type="primary", key=f"ok-{request_id}"):
+        decision = {"action": "approve", "content_hash": state["ticket_content_hash"]}
+    if reject.button("Rejeter", key=f"no-{request_id}"):
+        decision = {"action": "reject"}
+    with st.form(f"edit-{request_id}"):
+        title = st.text_input("Titre", value=draft["title"], max_chars=120)
+        description = st.text_area("Description", value=draft["description"], max_chars=2000)
+        if st.form_submit_button("Enregistrer les modifications"):
+            decision = {"action": "edit", "title": title, "description": description}
+    if decision is not None:
+        try:
+            st.session_state[f"ticket-{request_id}"] = api().decide(token, request_id, decision)
+        except ApiError as error:
+            st.error(str(error))
+            return
+        st.rerun()
+
+
+def equipment_page(token: str) -> None:
+    equipment_id = st.text_input("Repère de l'équipement", placeholder="EQ-PC200-01").strip()
+    history, tickets = st.columns(2)
+    try:
+        if history.button("Historique", disabled=not equipment_id):
+            data = api().history(token, equipment_id)
+            st.caption(f"{data['model']} — {data['site']}")
+            show_history(equipment_id, data["interventions"])
+        if tickets.button("Tickets ouverts", disabled=not equipment_id):
+            open_tickets = api().open_tickets(token, equipment_id)["tickets"]
+            if open_tickets:
+                show_open_tickets(open_tickets)
+            else:
+                st.info("Aucun ticket ouvert pour cet équipement.")
+    except ApiError as error:
+        st.error(str(error))
 
 
 def login_form() -> None:
@@ -100,7 +207,10 @@ def login_form() -> None:
 def ask_page(token: str) -> None:
     question = st.text_area(
         "Votre question",
-        placeholder="Ex. : le voyant TEMP est orange sur la pompe PC-200, que faire ?",
+        placeholder=(
+            "Ex. : le voyant TEMP est orange sur la pompe EQ-PC200-01, que faire ? "
+            "Prépare un ticket."
+        ),
     )
     photo = st.file_uploader("Photo du panneau (facultatif)", type=["png", "jpg", "jpeg"])
     if st.button("Envoyer", type="primary", disabled=not question.strip()):
@@ -155,9 +265,13 @@ def main() -> None:
         if st.button("Se déconnecter"):
             st.session_state.clear()
             st.rerun()
-    ask_tab, upload_tab = st.tabs(["Poser une question", "Charger un PDF"])
+    ask_tab, equipment_tab, upload_tab = st.tabs(
+        ["Poser une question", "Équipement", "Charger un PDF"]
+    )
     with ask_tab:
         ask_page(token)
+    with equipment_tab:
+        equipment_page(token)
     with upload_tab:
         upload_page(token, user)
 

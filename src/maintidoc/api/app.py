@@ -1,4 +1,5 @@
-"""HTTP API (V1): login, question (+ photo), display of cited elements, PDF upload.
+"""HTTP API: login, question (+ photo), display of cited elements, PDF upload (V1); equipment
+history, open tickets and the technician's decision on a ticket draft (V3).
 
 The token only proves who is calling: the user (role, groups) is read from the user table at
 every request. Access is checked twice (hard rule 2): the search filters by group, and before
@@ -20,9 +21,13 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Upload
 from fastapi.responses import Response
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from PIL import Image
+from pydantic import ValidationError
 
+from maintidoc.agent.budgets import RequestBudget
+from maintidoc.agent.mcp_client import MaintenanceTools, McpToolError, McpUnavailableError
 from maintidoc.agent.service import Assistant
-from maintidoc.api.quotas import RequestQuota
+from maintidoc.agent.tickets import TicketWorkflow, expired, outcome
+from maintidoc.api.quotas import GpuQuota, RequestQuota
 from maintidoc.api.uploads import UploadRejectedError, check_pdf, upload_entry
 from maintidoc.auth.tokens import (
     InvalidTokenError,
@@ -37,17 +42,26 @@ from maintidoc.observability.logs import hash_user_id, log_request
 from maintidoc.schemas import (
     DOCUMENT_ID_PATTERN,
     DOCUMENT_VERSION_PATTERN,
+    EQUIPMENT_ID_PATTERN,
     EQUIPMENT_MODEL_PATTERN,
     AgentResponse,
     AnswerOutput,
     Chunk,
+    Intervention,
+    OpenTicket,
+    TicketDecision,
+    TicketDraft,
+    TicketOutcome,
     User,
     parse_element_id,
 )
+from maintidoc.security.approval import create_approval_token
 from maintidoc.storage.metadata import MetadataStore
 from maintidoc.vlm.images import ImageRejectedError, load_image
 
 NOT_FOUND = "Élément introuvable ou non autorisé."
+NO_PENDING = "Aucun brouillon de ticket en attente pour cette demande."
+REQUEST_ID_RE = re.compile(r"^[0-9a-f]{32}$")
 
 
 @dataclass
@@ -63,8 +77,12 @@ class Services:
     demo_password: str
     user_hash_salt: str
     quota: RequestQuota
+    gpu_quota: GpuQuota
+    approval_secret: str
     # One model-heavy task at a time: the laptop has no memory for two (D-033).
     lock: threading.Lock = field(default_factory=threading.Lock)
+    # One decision at a time: a draft cannot be approved twice concurrently.
+    ticket_lock: threading.Lock = field(default_factory=threading.Lock)
 
 
 def accessible_element(
@@ -137,6 +155,31 @@ def current_user(
 
 
 SessionUser = Annotated[User, Depends(current_user)]
+AccessToken = Annotated[str, Depends(bearer)]  # the caller's token, forwarded to the MCP server
+
+
+def maintenance_tools(services: Services, token: str) -> MaintenanceTools:
+    factory = services.assistant.maintenance
+    if factory is None:
+        raise HTTPException(503, "Service de maintenance non configuré.")
+    return factory(token, RequestBudget.from_settings(services.settings.budgets))
+
+
+def ticket_workflow(services: Services) -> TicketWorkflow:
+    if services.assistant.tickets is None:
+        raise HTTPException(503, "Service de tickets non configuré.")
+    return services.assistant.tickets
+
+
+def mcp_http_error(error: McpToolError) -> HTTPException:
+    if isinstance(error, McpUnavailableError):
+        return HTTPException(503, "Service de maintenance injoignable.")
+    return HTTPException(404, str(error))
+
+
+def check_equipment_id(equipment_id: str) -> None:
+    if not re.fullmatch(EQUIPMENT_ID_PATTERN, equipment_id):
+        raise HTTPException(404, "Équipement introuvable ou non autorisé.")
 
 
 def create_app(services: Services) -> FastAPI:
@@ -188,17 +231,24 @@ def create_app(services: Services) -> FastAPI:
 
     @app.post("/v1/ask")
     def ask(
-        user: Annotated[User, Depends(current_user)],
+        user: SessionUser,
+        token: AccessToken,
         question: Annotated[str, Form(min_length=1, max_length=2000)],
         photo: Annotated[UploadFile | None, File()] = None,
     ) -> AgentResponse:
         started, request_id = time.perf_counter(), uuid.uuid4().hex
+        if services.gpu_quota.exhausted(user.user_id):
+            log("/v1/ask", user, 429, started, request_id=request_id, quota="gpu")
+            raise HTTPException(429, "Quota journalier de calcul GPU atteint : réessayez demain.")
         if not services.quota.allow(user.user_id):
             log("/v1/ask", user, 429, started, request_id=request_id)
             raise HTTPException(429, "Quota de questions atteint : réessayez plus tard.")
         image = read_photo(photo, settings) if photo is not None else None
         with services.lock:
-            response, gpu_seconds = services.assistant.ask(question, user, image, request_id)
+            response, gpu_seconds = services.assistant.ask(
+                question, user, image, request_id, access_token=token
+            )
+        services.gpu_quota.add(user.user_id, gpu_seconds)
         violations = display_violations(response.output, user, metadata)
         if violations:
             log("/v1/ask", user, 500, started, request_id=request_id, acl_violations=violations)
@@ -212,6 +262,8 @@ def create_app(services: Services) -> FastAPI:
             answer_status=response.output.status,
             citations=len(response.output.citations),
             model_calls=response.meta.model_calls,
+            mcp_calls=response.meta.mcp_calls,
+            pending_approval=response.pending_approval,
             photo=image is not None,
             gpu_seconds=round(gpu_seconds, 3),
             content={"question": question, "answer": response.output.answer},
@@ -257,6 +309,115 @@ def create_app(services: Services) -> FastAPI:
         if chunk is None or chunk.image_key is None:
             raise HTTPException(404, NOT_FOUND)
         return Response(services.stores.objects.get(chunk.image_key), media_type="image/png")
+
+    @app.get("/v1/equipment/{equipment_id}/history")
+    def equipment_history(user: SessionUser, token: AccessToken, equipment_id: str) -> Any:
+        """Past interventions, read through MCP with the caller's token (hard rule 3)."""
+        started = time.perf_counter()
+        check_equipment_id(equipment_id)
+        try:
+            data = maintenance_tools(services, token).history(equipment_id)
+        except McpToolError as error:
+            log("/v1/equipment/history", user, 404, started)
+            raise mcp_http_error(error) from error
+        log("/v1/equipment/history", user, 200, started, mcp_calls=1)
+        return {
+            "equipment_id": equipment_id,
+            "model": data.get("model"),
+            "site": data.get("site"),
+            "interventions": [Intervention.model_validate(i) for i in data["interventions"]],
+        }
+
+    @app.get("/v1/equipment/{equipment_id}/tickets")
+    def equipment_tickets(user: SessionUser, token: AccessToken, equipment_id: str) -> Any:
+        started = time.perf_counter()
+        check_equipment_id(equipment_id)
+        try:
+            data = maintenance_tools(services, token).open_tickets(equipment_id)
+        except McpToolError as error:
+            log("/v1/equipment/tickets", user, 404, started)
+            raise mcp_http_error(error) from error
+        log("/v1/equipment/tickets", user, 200, started, mcp_calls=1)
+        return {
+            "equipment_id": equipment_id,
+            "tickets": [OpenTicket.model_validate(t) for t in data["tickets"]],
+        }
+
+    @app.get("/v1/tickets/{request_id}")
+    def pending_ticket(user: SessionUser, request_id: str) -> TicketOutcome:
+        """The draft waiting for this user's decision (another user's draft: 404)."""
+        workflow = ticket_workflow(services)
+        ticket = (
+            workflow.pending(request_id, user.user_id) if REQUEST_ID_RE.match(request_id) else None
+        )
+        if ticket is None:
+            raise HTTPException(404, NO_PENDING)
+        return outcome(ticket)
+
+    @app.post("/v1/tickets/{request_id}/decision")
+    def ticket_decision(
+        user: SessionUser, token: AccessToken, request_id: str, decision: TicketDecision
+    ) -> TicketOutcome:
+        """Approve, edit or reject the pending draft. Only an approval creates a ticket, with a
+        token bound to this user and to the hash of the draft they read (hard rule 4)."""
+        started = time.perf_counter()
+        workflow = ticket_workflow(services)
+        if not REQUEST_ID_RE.match(request_id):
+            raise HTTPException(404, NO_PENDING)
+        with services.ticket_lock:
+            ticket = workflow.pending(request_id, user.user_id)
+            if ticket is None:
+                raise HTTPException(404, NO_PENDING)
+            window = settings.security.approval_token_ttl_s
+            if decision.action != "reject" and expired(ticket, window):
+                raise HTTPException(
+                    410, "Brouillon expiré : reposez la question pour en obtenir un."
+                )
+            if decision.action == "approve":
+                if decision.content_hash != ticket["content_hash"]:
+                    raise HTTPException(
+                        409, "Le brouillon a changé : relisez-le avant d'approuver."
+                    )
+                approval = create_approval_token(
+                    user.user_id,
+                    ticket["content_hash"],
+                    request_id,
+                    services.approval_secret,
+                    window,
+                )
+                resume: dict[str, Any] = {
+                    "action": "approve",
+                    "content_hash": ticket["content_hash"],
+                    "approval_token": approval,
+                }
+            elif decision.action == "edit":
+                try:
+                    draft = TicketDraft(
+                        equipment_id=ticket["draft"]["equipment_id"],
+                        title=decision.title or "",
+                        description=decision.description or "",
+                    )
+                except ValidationError as error:
+                    raise HTTPException(
+                        400,
+                        "Brouillon invalide : titre sur une ligne (120 caractères au plus), "
+                        "description de 2 000 caractères au plus.",
+                    ) from error
+                resume = {"action": "edit", "draft": draft.model_dump()}
+            else:
+                resume = {"action": "reject"}
+            result = workflow.resume(request_id, token, resume)
+        log(
+            "/v1/tickets/decision",
+            user,
+            200,
+            started,
+            request_id=request_id,
+            action=decision.action,
+            ticket_status=result.status,
+            duplicate=result.duplicate,
+        )
+        return result
 
     @app.post("/v1/documents")
     def upload_document(

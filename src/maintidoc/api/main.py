@@ -10,10 +10,14 @@ import logging
 
 from fastapi import FastAPI
 
+from maintidoc.agent.budgets import RequestBudget
+from maintidoc.agent.checkpoints import postgres_checkpointer, purge_old_threads
+from maintidoc.agent.mcp_client import MaintenanceTools, McpMaintenance
 from maintidoc.agent.prompts import PromptRegistry
-from maintidoc.agent.service import Assistant
+from maintidoc.agent.service import Assistant, MaintenanceFactory
+from maintidoc.agent.tickets import TicketWorkflow
 from maintidoc.api.app import Services, create_app
-from maintidoc.api.quotas import RequestQuota
+from maintidoc.api.quotas import GpuQuota, RequestQuota
 from maintidoc.auth.users import DEMO_USERS
 from maintidoc.config import REPO_ROOT, Settings, get_secret, get_settings
 from maintidoc.ingestion.embedders import IMAGE_DIM, TEXT_DIM, llama_embed_models, make_embedders
@@ -23,12 +27,34 @@ from maintidoc.ingestion.pipeline import Models, Stores
 from maintidoc.ingestion.run import make_describer
 from maintidoc.retrieval.rerank import make_reranker
 from maintidoc.retrieval.retriever import Retriever
+from maintidoc.security.egress import allowed_hosts
 from maintidoc.storage.metadata import PostgresMetadataStore, postgres_conninfo, postgres_params
 from maintidoc.storage.objects import make_object_store
 from maintidoc.storage.vectors import VectorIndex
 from maintidoc.vlm.factory import make_backend
 
 UPLOAD_DIR = REPO_ROOT / "data" / "uploads"
+logger = logging.getLogger("maintidoc.api")
+
+
+def maintenance_factory(settings: Settings) -> MaintenanceFactory:
+    """One MCP client per request, with the caller's token; the MCP host must be allowlisted."""
+    allowed = allowed_hosts(settings)
+
+    def make(access_token: str, budget: RequestBudget) -> MaintenanceTools:
+        return McpMaintenance(settings.services.mcp_url, access_token, allowed, budget)
+
+    return make
+
+
+def ticket_workflow(settings: Settings, maintenance: MaintenanceFactory) -> TicketWorkflow:
+    """Checkpoints in Postgres, encrypted; the expired ones are purged at start-up."""
+    saver = postgres_checkpointer(
+        postgres_conninfo(settings), get_secret("CHECKPOINT_SECRET").get_secret_value()
+    )
+    purged = purge_old_threads(saver, settings.retention.checkpoint_days)
+    logger.info("checkpoints purged: %d", len(purged))
+    return TicketWorkflow(saver, settings.budgets, maintenance)
 
 
 def build_services(settings: Settings) -> Services:
@@ -47,7 +73,16 @@ def build_services(settings: Settings) -> Services:
         stores.vectors, text_embedder, image_embedder, make_reranker(settings), settings.retrieval
     )
     registry = PromptRegistry(settings.prompts)
-    assistant = Assistant(settings, make_backend(settings), registry, retriever, stores.metadata)
+    maintenance = maintenance_factory(settings)
+    assistant = Assistant(
+        settings,
+        make_backend(settings),
+        registry,
+        retriever,
+        stores.metadata,
+        maintenance=maintenance,
+        tickets=ticket_workflow(settings, maintenance),
+    )
     ing = settings.ingestion
     models = Models(
         text_embedder,
@@ -67,6 +102,8 @@ def build_services(settings: Settings) -> Services:
         demo_password=get_secret("DEMO_PASSWORD").get_secret_value(),
         user_hash_salt=get_secret("USER_HASH_SALT").get_secret_value(),
         quota=RequestQuota(settings.budgets.user_requests_per_hour),
+        gpu_quota=GpuQuota(settings.budgets.user_gpu_seconds_per_day),
+        approval_secret=get_secret("APPROVAL_SECRET").get_secret_value(),
     )
 
 

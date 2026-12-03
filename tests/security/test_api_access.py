@@ -70,7 +70,9 @@ def test_malformed_element_paths_are_refused(
 class LeakyAssistant:
     """Simulates a bug: an answer citing an element the user may not see."""
 
-    def ask(self, question: str, user: User, photo: Any, request_id: str) -> Any:
+    def ask(
+        self, question: str, user: User, photo: Any, request_id: str, access_token: str = ""
+    ) -> Any:
         ref = {"document_id": "schema_elec_cv55", "document_version": "1.0", "page": 1}
         ref["element_id"] = "page_1"
         output = AnswerOutput.model_validate(

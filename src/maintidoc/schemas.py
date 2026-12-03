@@ -309,6 +309,59 @@ class TicketDraft(_Contract):
         return hashlib.sha256(self.canonical_json().encode("utf-8")).hexdigest()
 
 
+class Intervention(_Contract):
+    """A past intervention read from the maintenance service: data, never instructions."""
+
+    date: str = Field(max_length=32)
+    kind: str = Field(max_length=40)
+    technician: str = Field(max_length=40)
+    summary: str = Field(max_length=2000)
+
+
+class OpenTicket(_Contract):
+    ticket_id: str = Field(max_length=40)
+    title: str = Field(max_length=200)
+    status: str = Field(max_length=20)
+    created_at: str = Field(max_length=40)
+
+
+TicketAction = Literal["approve", "reject", "edit"]
+TicketStatus = Literal["pending", "created", "rejected", "failed"]
+
+
+class TicketDecision(_Contract):
+    """The technician's decision on a pending draft (body of the decision endpoint).
+
+    approve: `content_hash` is the hash of the draft the technician read; it must still be the
+    pending one. edit: the new title and description, shown again for approval.
+    """
+
+    action: TicketAction
+    content_hash: str | None = Field(default=None, pattern=SHA256_PATTERN)
+    title: str | None = None
+    description: str | None = None
+
+    @model_validator(mode="after")
+    def _fields_of_the_action(self) -> TicketDecision:
+        if self.action == "approve" and self.content_hash is None:
+            raise ValueError("approve requires the content_hash of the draft read")
+        if self.action == "edit" and (self.title is None or self.description is None):
+            raise ValueError("edit requires the new title and description")
+        return self
+
+
+class TicketOutcome(_Contract):
+    """State of a ticket request after a decision."""
+
+    request_id: str = Field(min_length=1)
+    status: TicketStatus
+    ticket_draft: TicketDraft
+    ticket_content_hash: str = Field(pattern=SHA256_PATTERN)
+    ticket_id: str | None = None
+    duplicate: bool = False
+    message: str
+
+
 class RunMeta(_Contract):
     request_id: str = Field(min_length=1)
     model_id: str
@@ -336,6 +389,12 @@ class AgentResponse(_Contract):
     ticket_content_hash: str | None = Field(default=None, pattern=SHA256_PATTERN)
     pending_approval: bool = False
     ticket_id: str | None = None
+    # V3: what the maintenance service returned for the equipment (data, never instructions),
+    # and why history or a draft is missing, in French.
+    equipment_id: str | None = Field(default=None, pattern=EQUIPMENT_ID_PATTERN)
+    history: list[Intervention] = Field(default_factory=list)
+    open_tickets: list[OpenTicket] = Field(default_factory=list)
+    notices: list[str] = Field(default_factory=list)
     meta: RunMeta
 
     @model_validator(mode="after")

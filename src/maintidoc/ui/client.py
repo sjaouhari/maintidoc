@@ -91,3 +91,23 @@ class ApiClient:
         )
         result: dict[str, Any] = response.json()
         return result
+
+    def history(self, token: str, equipment_id: str) -> dict[str, Any]:
+        path = f"/v1/equipment/{equipment_id}/history"
+        result: dict[str, Any] = self._send("GET", path, token).json()
+        return result
+
+    def open_tickets(self, token: str, equipment_id: str) -> dict[str, Any]:
+        path = f"/v1/equipment/{equipment_id}/tickets"
+        result: dict[str, Any] = self._send("GET", path, token).json()
+        return result
+
+    def pending_ticket(self, token: str, request_id: str) -> dict[str, Any]:
+        result: dict[str, Any] = self._send("GET", f"/v1/tickets/{request_id}", token).json()
+        return result
+
+    def decide(self, token: str, request_id: str, decision: dict[str, Any]) -> dict[str, Any]:
+        """approve (with the content hash read), edit (new title and description) or reject."""
+        path = f"/v1/tickets/{request_id}/decision"
+        result: dict[str, Any] = self._send("POST", path, token, json=decision).json()
+        return result

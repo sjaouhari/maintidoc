@@ -20,6 +20,7 @@ htmlcov/
 data/generated/
 data/index/
 data/uploads/
+data/mcp/
 mlruns/
 mlartifacts/
 # eval/reports/ IS committed: the evaluation report is built from it.

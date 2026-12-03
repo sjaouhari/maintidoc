@@ -31,6 +31,7 @@ ENV_OVERRIDES: dict[str, tuple[str, ...]] = {
     "POSTGRES_HOST": ("services", "postgres_host"),
     "MINIO_ENDPOINT": ("services", "minio_endpoint"),
     "API_URL": ("api", "base_url"),
+    "MCP_URL": ("services", "mcp_url"),
 }
 
 # Secrets are only ever read from the environment (DECISIONS D-012).
@@ -38,6 +39,7 @@ SECRET_NAMES = frozenset(
     {
         "JWT_SECRET",
         "APPROVAL_SECRET",
+        "CHECKPOINT_SECRET",
         "USER_HASH_SALT",
         "POSTGRES_PASSWORD",
         "MINIO_ROOT_USER",
@@ -103,6 +105,7 @@ class ServicesSettings(_Section):
     minio_endpoint: str
     minio_bucket: str = Field(pattern=r"^[a-z0-9][a-z0-9.-]{2,62}$")
     minio_secure: bool
+    mcp_url: str  # maintenance MCP server (streamable HTTP), MCP_URL in Docker
 
 
 class RetrievalSettings(_Section):

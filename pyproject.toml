@@ -20,7 +20,9 @@ dependencies = [
     "minio==7.2.20",
     "numpy==2.4.6",
     "pillow==13.0.0",
+    "psycopg-pool==3.3.3",
     "psycopg[binary]==3.3.6",
+    "pycryptodome==4.1.0",
     "pydantic==2.13.5",
     "pyjwt==2.15.1",
     "pymupdf==2.0",
@@ -76,6 +78,7 @@ allowed-confusables = ["’", "«", "»", "–", " "]
 "tests/**" = ["S101", "S105", "S106"]
 # Seeded pseudo-random generators make the synthetic corpus reproducible; no security use.
 "src/maintidoc/corpus/**" = ["S311"]
+"services/mcp_maintenance/seed.py" = ["S311"]
 # French document text: each sentence stays on one line so it can be proofread as written.
 "src/maintidoc/corpus/documents.py" = ["E501"]
 # French notebook text in the notebook generators, kept as written.
@@ -114,10 +117,6 @@ addopts = [
 ]
 markers = [
     "integration: needs the Docker Compose stack (run `make up` first)",
-]
-filterwarnings = [
-    # Expected in unit tests: Qdrant local mode ignores payload indexes (checked on the server in integration).
-    "ignore:Payload indexes have no effect in the local Qdrant",
 ]
 
 # CPU-only torch wheels on every platform (no GPU locally, smaller Docker images).
