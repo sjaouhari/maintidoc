@@ -12,7 +12,7 @@ Goal set by the user: finish early.
 - [x] P0 bootstrap: CLAUDE.md, PLAN, DECISIONS, uv + exact pins, settings + secrets from env, schemas,
       Makefile, `.env.example`, Kaggle spike notebook
 - [x] P1 synthetic corpus: catalog, 38 French PDFs, 120 photos, manifest, deterministic generation
-- [x] P2 livrable 1 (cadrage et architecture) — **to update** for the V1 stack changes (L1.1)
+- [x] P2 livrable 1 (cadrage et architecture) — updated for the V1 stack (L1.1)
 - [x] P3 ingestion: PyMuPDF elements with exact ids, OCR fallback, MinIO + Postgres metadata, compose,
       idempotent pipeline, real run in Docker (Qdrant version, being migrated in V1)
 - [x] P4 retrieval code: single ACL search function + AST bypass test, RRF, rerankers, metrics, queries
@@ -29,23 +29,24 @@ Goal set by the user: finish early.
 
 ## V1 — Étape 1 : RAG agentique multimodal (L1.1–L1.6 + Activité Partie I)
 
-- [ ] LlamaIndex + PGVector migration (D-035): custom LlamaIndex reader on the PyMuPDF engine
+- [x] LlamaIndex + PGVector migration (D-035): custom LlamaIndex reader on the PyMuPDF engine
       (TextNode / ImageNode, same element ids), embedding adapters (BGE-M3, CLIP, fakes), PGVectorStore
       tables `text_chunks` + `visual_elements` (HNSW cosine), in-memory twin for unit tests, Qdrant removed
-- [ ] ACL filter as flat LlamaIndex metadata filters (`access_groups` ANY, `model_scope` ANY), values
+- [x] ACL filter as flat LlamaIndex metadata filters (`access_groups` ANY, `model_scope` ANY), values
       re-validated before query (string-built SQL in PGVectorStore), single read path + AST test updated
 - [ ] VLM-generated figure descriptions indexed (`figure_description_v1` prompt, cached by image hash +
-      model revision; mock locally, real run on Kaggle/Ollama) (Activité §3)
-- [ ] Ollama usable through the OpenAI-compatible `remote` backend (model name setting, docs) (Activité §4)
-- [ ] Agentic RAG with LangChain/LangGraph: retriever exposed as LangChain tools (text, figures, tables),
+      model revision; mock locally, real run on Kaggle/Ollama) (Activité §3) — code and tests done
+      (D-046); the real run waits for 🧑 C (a real VLM)
+- [x] Ollama usable through the OpenAI-compatible `remote` backend (model name setting, docs) (Activité §4)
+- [x] Agentic RAG with LangChain/LangGraph: retriever exposed as LangChain tools (text, figures, tables),
       the model chooses the searches within the budget (D-037)
-- [ ] FastAPI: JWT login, `/v1/ask` (question + optional photo), ACL re-check on page/figure display,
+- [x] FastAPI: JWT login, `/v1/ask` (question + optional photo), ACL re-check on page/figure display,
       health (L1.4)
-- [ ] PDF upload (responsible role, access groups chosen, size/page/format limits) → ingestion (D-040)
-- [ ] Streamlit minimal in French: login, PDF upload, question + photo, answer with citations and
+- [x] PDF upload (responsible role, access groups chosen, size/page/format limits) → ingestion (D-040)
+- [x] Streamlit minimal in French: login, PDF upload, question + photo, answer with citations and
       document/page/element references (L1.5)
-- [ ] Real retrieval metrics on val (Recall@5, nDCG@5, MRR@10) in `eval/reports/`
-- [ ] L1.6 rapport de tests documentaires et d'accès; note technique (Activité §4); L1.1 updated;
+- [x] Real retrieval metrics on val (Recall@5, nDCG@5, MRR@10) in `eval/reports/`
+- [x] L1.6 rapport de tests documentaires et d'accès; note technique (Activité §4); L1.1 updated;
       README + run procedure for V1; demo script V1
 
 **Acceptance:** a technical question (text or photo) gets an answer grounded in accessible passages,
@@ -64,14 +65,16 @@ with verifiable document/page references; another group's documents never appear
 
 ## V3 — Étape 3 : Orchestration agentique et MCP (L3.1–L3.6)
 
-- [ ] L3.2 MCP server (FastMCP, streamable HTTP, own SQLite seeded from the catalog incl. one injection +
+- [x] L3.2 MCP server (FastMCP, streamable HTTP, own SQLite seeded from the catalog incl. one injection +
       canary), 3 tools with the exact signatures, per-call JWT + group check
-- [ ] L3.3 MCP client (langchain-mcp-adapters, one per request, user JWT in headers)
-- [ ] L3.1 LangGraph workflow documented (Postgres checkpointer), budgets, quotas, GPU-seconds cap
-- [ ] L3.4 ticket drafts; L3.5 `interrupt()` approval bound to user + exact content hash, single-use
+- [x] L3.3 MCP client (langchain-mcp-adapters, one per request, user JWT in headers)
+- [x] L3.1 LangGraph workflow documented (Postgres checkpointer), budgets, quotas, GPU-seconds cap
+- [x] L3.4 ticket drafts; L3.5 `interrupt()` approval bound to user + exact content hash, single-use
       token, idempotency; create_ticket only after approval (D-037)
-- [ ] Checkpoint encryption + retention purge (brief §9)
-- [ ] L3.6 end-to-end demo: history → draft → approve / reject / edit
+- [x] Checkpoint encryption + retention purge (brief §9)
+- [x] L3.6 end-to-end demo: history → draft → approve / reject / edit
+      (docs/livrables/05_orchestration_mcp_v3.md; verified 2026-12-03: 374 unit + security tests,
+      11 integration tests on the compose stack, live scenario through the API)
 
 ## V4 — Étape 4 : Client Web, Telegram, sécurité et déploiement (L4.1–L4.7)
 

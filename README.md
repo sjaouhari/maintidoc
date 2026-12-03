@@ -18,8 +18,8 @@ Le projet suit les quatre étapes de la feuille de route (détail dans [docs/PLA
 | Version | Étape | État |
 |---|---|---|
 | V1 | RAG agentique multimodal | livrée (voir ci-dessous) |
-| V2 | Fine-tuning du reranker | à faire |
-| V3 | Orchestration agentique, MCP, validation humaine des tickets | à faire |
+| V2 | Fine-tuning du reranker | à faire (entraînement sur GPU Kaggle) |
+| V3 | Orchestration agentique, MCP, validation humaine des tickets | livrée (voir ci-dessous) |
 | V4 | Bot Telegram, sécurité, déploiement, évaluation complète | à faire |
 
 ## Ce que fait la version V1
@@ -38,15 +38,33 @@ Le projet suit les quatre étapes de la feuille de route (détail dans [docs/PLA
 - **API FastAPI** (JWT, quotas, journaux sans contenu) et **interface Streamlit** en français : connexion,
   question + photo, réponse avec références et pages citées, chargement d'un PDF par un responsable.
 
+## Ce que la version V3 ajoute
+
+- **Serveur MCP de maintenance** fictif (FastMCP, HTTP sur `/mcp`, sa propre base SQLite) avec les
+  outils `get_equipment_history`, `get_open_tickets` et `create_ticket`. Il autorise **lui-même** chaque
+  appel à partir du jeton de l'utilisateur (en-tête HTTP) et de la famille de l'équipement.
+- **Historique et tickets ouverts** lus par MCP quand la question les demande et cite un repère
+  d'équipement (`EQ-PC200-01`, …) ; l'historique est traité comme une donnée, jamais comme une
+  instruction.
+- **Brouillon de ticket et validation humaine** : le graphe LangGraph s'arrête sur `interrupt()` ; le
+  technicien approuve, modifie ou rejette. Le ticket n'est créé qu'avec un jeton d'approbation lié à
+  l'utilisateur et au contenu exact (10 min, usage unique, rejeu sans doublon).
+- **Checkpoints chiffrés** dans PostgreSQL, purgés après 30 jours ; plafond journalier de secondes GPU.
+
+Détails, tests et script de démonstration :
+[docs/livrables/05_orchestration_mcp_v3.md](docs/livrables/05_orchestration_mcp_v3.md).
+
 ## Architecture
 
 ```
-Streamlit ──► FastAPI (JWT, quotas, contrôle d'accès à l'affichage)
+Streamlit ──► FastAPI (JWT, quotas, contrôle d'accès à l'affichage, décisions sur les tickets)
                  └─► Agent : analyse de la photo → choix des outils (LangGraph ToolNode)
                         ├─ search_documents / search_tables / search_figures ─► PGVector (LlamaIndex)
                         ├─ fusion RRF → reranker → sélection (6 passages + 2 images)
-                        └─ VLM : simulé | Kaggle (Qwen2.5-VL-7B 4 bits) | Ollama
-PostgreSQL + pgvector : métadonnées et vecteurs · MinIO : PDF, pages, figures
+                        ├─ VLM : simulé | Kaggle (Qwen2.5-VL-7B 4 bits) | Ollama
+                        ├─ client MCP (un par requête, jeton de l'utilisateur) ─► serveur MCP (SQLite)
+                        └─ graphe d'approbation : review (interrupt) → create | reject
+PostgreSQL + pgvector : métadonnées, vecteurs, checkpoints chiffrés · MinIO : PDF, pages, figures
 ```
 
 Choix et justifications : [docs/DECISIONS.md](docs/DECISIONS.md). Cadrage et architecture détaillés :
@@ -78,7 +96,7 @@ Démarrer Docker Desktop, puis :
 make up          # PostgreSQL (pgvector) et MinIO
 make corpus      # génère les 38 PDF et 120 photos fictifs dans data/generated/ (déterministe)
 make ingest      # construit l'image si besoin et indexe le corpus dans Docker (OCR, BGE-M3, CLIP)
-make app         # démarre l'API (port 8000) et l'interface (port 8501)
+make app         # démarre le serveur MCP (port 8100), l'API (port 8000) et l'interface (port 8501)
 ```
 
 Ouvrir <http://127.0.0.1:8501> et se connecter avec l'un des comptes :
@@ -90,6 +108,11 @@ Ouvrir <http://127.0.0.1:8501> et se connecter avec l'un des comptes :
 | `resp.maintenance` | responsable (peut charger un PDF) | les deux familles + `habilitation_electrique` |
 
 La documentation interactive de l'API est sur <http://127.0.0.1:8000/docs>. `make down` arrête tout.
+
+Pour la V3, poser une question qui cite un repère d'équipement et demande un ticket, par exemple
+« Le voyant TEMP orange est allumé sur la pompe EQ-PC200-01 : quel est l'historique, et prépare un
+ticket. », puis approuver, modifier ou rejeter le brouillon sous la réponse. La base du serveur MCP est
+`data/mcp/maintenance.sqlite` (la supprimer remet les données de démonstration à zéro).
 
 Sur un portable avec peu de mémoire, `RERANKER=none` dans `.env` économise environ 2 Go (le
 reclassement est alors désactivé, ce qui baisse la qualité de la recherche).
@@ -125,9 +148,14 @@ src/maintidoc/
   ingestion/   lecteur LlamaIndex (PyMuPDF + OCR), embeddings, descriptions de figures, pipeline
   storage/     PGVector (LlamaIndex), métadonnées PostgreSQL, fichiers MinIO
   retrieval/   recherche filtrée par groupes (seul point de lecture de l'index), RRF, reranker
-  agent/       intention, analyse de photo, outils et graphe de recherche, réponse et vérification
+  agent/       intention, analyse de photo, outils et graphe de recherche, réponse et vérification,
+               client MCP, brouillon et graphe d'approbation des tickets, checkpoints chiffrés
   vlm/         backends simulé, Transformers (Kaggle), distant (OpenAI-compatible, Ollama)
   api/  ui/    FastAPI, Streamlit
+  security/    jetons d'approbation, liste blanche des sorties réseau
+services/
+  mcp_maintenance/  serveur MCP de maintenance (FastMCP, SQLite)
+  vlm_server/       serveur VLM pour Kaggle
 prompts/       prompts versionnés (empreintes figées dans versions.lock.json)
 data/catalog/  vérité terrain du corpus fictif (le corpus généré n'est pas versionné)
 tests/         unit/, security/ (règles de sécurité), integration/ (pile Docker)
@@ -140,6 +168,7 @@ docs/          PLAN, DECISIONS, livrables
 - L1.6 [Rapport de tests documentaires et d'accès](docs/livrables/02_rapport_tests_v1.md)
 - Activité Partie I : [note technique](docs/livrables/03_note_technique_rag.md)
 - [Script de démonstration V1](docs/livrables/04_demo_v1.md)
+- L3.1 à L3.6 [Orchestration agentique, MCP et validation humaine](docs/livrables/05_orchestration_mcp_v3.md)
 
 Le cahier des charges et les supports de l'enseignant (`docs/brief.pdf`, `docs/sources/`) ne sont pas
 versionnés.

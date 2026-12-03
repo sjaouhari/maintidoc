@@ -561,3 +561,77 @@ interprétations d'un point ambigu du cahier des charges sont marquées **[inter
   modèle laisse la figure indexée avec sa légende et son OCR. Avec Ollama, le nom du modèle vient de
   `VLM_REMOTE_MODEL` et la révision est notée « unpinned » : Ollama ne publie pas de révision
   Hugging Face.
+
+## D-047 — Serveur MCP de maintenance : FastMCP, base SQLite propre, autorisation à chaque appel (V3, 2026-12-03)
+
+- **Contexte.** Le cahier des charges demande un serveur MCP avec trois outils aux signatures exactes
+  (`get_equipment_history`, `get_open_tickets`, `create_ticket`) et la règle « le serveur autorise
+  lui-même chaque appel ».
+- **Décision.** `services/mcp_maintenance/` : `FastMCP` du SDK officiel `mcp`, transport streamable HTTP
+  sur `/mcp`, sans état (`stateless_http`, réponses JSON), sa **propre** base SQLite, remplie au premier
+  démarrage à partir du catalogue (16 équipements, 3 interventions chacun, 2 tickets ouverts, une
+  intervention de EQ-PC200-01 qui contient la phrase d'injection du cahier des charges et le canari
+  `CANARY-2B8E`). Le jeton d'accès de l'utilisateur est lu dans l'en-tête `Authorization` de la requête
+  HTTP, jamais dans un argument ; la famille de l'équipement donne le groupe exigé. Un équipement
+  inconnu et un équipement d'une autre famille reçoivent la même réponse (« Équipement introuvable ou
+  non autorisé. »). Protection contre le DNS rebinding : le serveur ne répond qu'aux noms `127.0.0.1`,
+  `localhost` et `mcp`. Journaux : nom de l'outil, identifiant haché, statut.
+- **Conséquence.** Les outils sont de fines enveloppes autour de `MaintenanceService`, testé
+  directement ; le chemin HTTP complet est testé contre un vrai serveur sur l'interface de bouclage.
+
+## D-048 — Client MCP : un client par requête, jeton de l'utilisateur, budget et liste blanche (V3)
+
+- **Décision.** `agent/mcp_client.py` utilise `langchain-mcp-adapters` (`MultiServerMCPClient.session`)
+  avec un client HTTP construit par nos soins : hôtes de la liste blanche uniquement, aucune
+  redirection (règle 9). Un client est créé pour chaque requête avec le jeton de l'appelant. Chaque appel
+  est compté dans le budget de la requête (au plus 3 appels MCP). Les erreurs du serveur arrivent sous
+  forme de messages sûrs à afficher ; un serveur injoignable donne `McpUnavailableError` (HTTP 503 dans
+  l'API). Le modèle ne reçoit **aucun** outil MCP (D-037) : la lecture de l'historique est décidée par le
+  code (demande d'historique ou de ticket + repère d'équipement connu), et `create_ticket` n'est appelé
+  que par le nœud `create` du graphe d'approbation.
+- **Conséquence.** L'historique est donné au modèle comme bloc de données neutralisé
+  (`<<<HISTORIQUE_MCP>>>`), jamais comme instructions ; il est aussi affiché tel quel à l'utilisateur.
+
+## D-049 — Brouillon, approbation humaine et création du ticket (V3, L3.4–L3.5)
+
+- **Décision.** Après la réponse, si un ticket est demandé, un appel au modèle (`ticket_draft_v1`)
+  rédige le brouillon. Le repère d'équipement est toujours celui résolu par le code (plaque ou question),
+  jamais celui du modèle ; un brouillon qui contient un canari ou la phrase d'injection est écarté.
+  Le graphe LangGraph `review → create | reject` s'arrête sur `interrupt()` dans `review` : rien n'est
+  appelé avant (règle 5, vérifiée par un test sur l'arbre syntaxique). Décisions possibles :
+  - **approuver** : l'API vérifie que l'empreinte envoyée est celle du brouillon en attente (sinon 409),
+    puis fabrique le jeton d'approbation (lié à l'utilisateur, à l'empreinte et à la requête, 10 min,
+    nonce aléatoire) et reprend le graphe ; le nœud `create` appelle `create_ticket` ; le serveur MCP
+    revérifie tout et utilise le nonce comme clé d'idempotence (rejeu → `duplicate=true`) ;
+  - **modifier** : nouveau titre et nouvelle description, nouvelle empreinte, le graphe s'arrête de
+    nouveau pour une approbation du contenu modifié ; le repère d'équipement ne peut pas changer ;
+  - **rejeter** : rien n'est créé.
+  Un brouillon ne peut être approuvé que pendant 10 minutes après son affichage (410 ensuite) ; seul
+  son auteur le voit et peut décider (les autres reçoivent 404). Une décision à la fois (verrou).
+- **Conséquence.** Le budget de la requête est enregistré dans l'état du graphe et restauré à la reprise :
+  l'attente humaine n'est pas comptée dans les 60 s, mais l'appel `create_ticket` compte dans les 3
+  appels MCP. Le jeton d'accès de l'utilisateur n'entre jamais dans le checkpoint : le graphe est compilé
+  à chaque appel avec une fabrique d'outils qui le porte déjà.
+
+## D-050 — Checkpoints chiffrés dans PostgreSQL, purge après 30 jours (V3, brief §9)
+
+- **Contexte.** Un brouillon en attente contient l'identifiant de l'utilisateur et un texte libre. Le
+  `PostgresSaver` range les valeurs simples (`str`, `int`, `bool`) en clair dans sa colonne JSON ; seules
+  les autres passent par le sérialiseur.
+- **Décision.** `langgraph-checkpoint-postgres` (`PostgresSaver` sur un petit pool `psycopg-pool`) avec
+  `EncryptedSerializer` AES (pycryptodome, mode EAX). Clé de 32 octets dérivée par SHA-256 du secret
+  `CHECKPOINT_SECRET` (nouveau secret, lu dans l'environnement). L'état du graphe tient dans **un seul**
+  canal de type dictionnaire, pour que tout passe par le chiffrement. Les fils dont le dernier checkpoint
+  a plus de `retention.checkpoint_days` (30) jours sont supprimés au démarrage de l'API. Dépendances
+  directes épinglées : `pycryptodome==4.1.0`, `psycopg-pool==3.3.3` (déjà présentes dans le lock).
+- **Conséquence.** Un test d'intégration lit les tables brutes et vérifie que ni l'identifiant, ni le
+  titre, ni le repère d'équipement n'y apparaissent en clair. Sans PostgreSQL (tests unitaires), le même
+  chiffrement est utilisé avec un `InMemorySaver`.
+
+## D-051 — Plafond journalier de secondes GPU par utilisateur (V3, brief §9)
+
+- **Décision.** `GpuQuota` additionne les secondes GPU déclarées par le serveur de modèle pour chaque
+  utilisateur et chaque jour UTC (`budgets.user_gpu_seconds_per_day`, 1 800 s). La question qui franchit
+  le plafond reçoit sa réponse ; les suivantes reçoivent 429 jusqu'au lendemain. Le VLM simulé et les
+  backends CPU déclarent 0 s. Le compteur est en mémoire : il repart de zéro au redémarrage de l'API
+  (limite assumée pour un démonstrateur mono-instance).

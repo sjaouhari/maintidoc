@@ -40,7 +40,8 @@ maintenance technicians:
 3. Every phase adds tests. Unit tests never need network, GPU or model downloads (mock VLM, fake
    embedder; sockets are blocked by pytest-socket). Run `make test` and `make lint` before ticking.
 4. Small conventional commits after each verified step (`feat:`, `fix:`, `test:`, `docs:`, `chore:`),
-   on `main`, ending with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+   on `main`, with **no** `Co-Authored-By: Claude` trailer (user's decision, 30/11/2026). Remote:
+   github.com/sjaouhari/maintidoc.
 5. Never fabricate metrics, latencies or fine-tuning gains: only real runs saved in `eval/reports/`.
    Not measured → say so. Fine-tuning doesn't help → report it.
 6. Work continuously. Stop only at 🧑 checkpoints (things only the user can do, e.g. Kaggle) or for
