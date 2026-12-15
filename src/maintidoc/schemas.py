@@ -385,6 +385,7 @@ class RunMeta(_Contract):
     model_calls: int = Field(ge=0)
     mcp_calls: int = Field(ge=0)
     processing_ms: int = Field(ge=0)
+    gpu_seconds: float = Field(default=0.0, ge=0)  # reported by the model server; 0 for mock
 
     @field_validator("prompt_versions")
     @classmethod

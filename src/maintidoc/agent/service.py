@@ -261,6 +261,7 @@ class Assistant:
             output = budget_exceeded(error)
             draft = None
         reranker = self.retriever.reranker
+        gpu_seconds = sum(r.gpu_seconds or 0.0 for r in responses)
         meta = RunMeta(
             request_id=request_id,
             model_id=self.backend.model_id,
@@ -271,8 +272,8 @@ class Assistant:
             model_calls=budget.model_calls,
             mcp_calls=budget.mcp_calls,
             processing_ms=int((time.perf_counter() - started) * 1000),
+            gpu_seconds=round(gpu_seconds, 3),
         )
-        gpu_seconds = sum(r.gpu_seconds or 0.0 for r in responses)
         response = AgentResponse(
             request_id=request_id,
             output=output,

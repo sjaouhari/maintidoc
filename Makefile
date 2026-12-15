@@ -4,11 +4,11 @@
 
 UV ?= uv
 COMPOSE ?= docker compose
-EVAL_ARGS ?= --backend mock --reranker base --split val
+EVAL_ARGS ?=
 RETRIEVAL_ARGS ?= --split val --rerankers none base
 
 .DEFAULT_GOAL := help
-.PHONY: help sync up down app bot corpus ingest eval-retrieval reranker-data eval-reranker test test-security test-integration lint format eval release rollback
+.PHONY: help sync up down app bot corpus ingest eval-retrieval reranker-data eval-reranker test test-security test-integration lint format eval mlflow-log release rollback
 
 help:
 	$(info make sync              install the pinned Python environment)
@@ -25,7 +25,8 @@ help:
 	$(info make eval-retrieval    retrieval metrics in Docker, options in RETRIEVAL_ARGS)
 	$(info make reranker-data     reranker training triples + verification sample (V2))
 	$(info make eval-reranker     none / base / fine-tuned reranker on the test split (V2))
-	$(info make eval              ~150 scenarios against the running API, options in EVAL_ARGS)
+	$(info make eval              ~150 scenarios against the running API (make app), EVAL_ARGS)
+	$(info make mlflow-log        log the reports of eval/reports/ to a local MLflow store)
 	$(info make release TAG=x     tag the current application image as x)
 	$(info make rollback TAG=x    redeploy the images tagged x (git checkout x first))
 
@@ -78,7 +79,11 @@ format:
 	$(UV) run ruff check --fix .
 
 eval:
-	$(UV) run python eval/run_eval.py $(EVAL_ARGS)
+	$(COMPOSE) --profile jobs run --rm app python -m maintidoc.evaluation.scenario_eval --api http://api:8000 $(EVAL_ARGS)
+	$(UV) run python -m maintidoc.evaluation.resources
+
+mlflow-log:
+	$(UV) run --with mlflow==3.18.0 python -m maintidoc.evaluation.mlflow_log
 
 release:
 ifndef TAG

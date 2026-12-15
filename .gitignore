@@ -23,6 +23,7 @@ data/uploads/
 data/mcp/
 mlruns/
 mlartifacts/
+mlflow.db
 # eval/reports/ IS committed: the evaluation report is built from it.
 
 # Model weights and checkpoints

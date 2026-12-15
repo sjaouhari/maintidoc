@@ -72,6 +72,14 @@ def test_env_overrides_are_applied() -> None:
     assert s.security.log_content is True
 
 
+def test_the_request_quota_can_be_raised_for_the_evaluation_but_stays_positive() -> None:
+    assert load_settings(environ={"USER_REQUESTS_PER_HOUR": "500"}).budgets == load_settings(
+        environ={}
+    ).budgets.model_copy(update={"user_requests_per_hour": 500})
+    with pytest.raises(ValidationError):
+        load_settings(environ={"USER_REQUESTS_PER_HOUR": "0"})
+
+
 def test_invalid_override_is_rejected() -> None:
     with pytest.raises(ValidationError):
         load_settings(environ={"VLM_BACKEND": "gpt"})

@@ -120,7 +120,7 @@ def _relevance(
     return relevance
 
 
-def _question(kind: str, split: str, fact: dict[str, Any]) -> str:
+def fact_question(kind: str, split: str, fact: dict[str, Any]) -> str:
     attrs = fact["attributes"]
     values = {**GRAMMAR[fact["family"]], "model": fact["model"], **attrs}
     if kind == "alarm":
@@ -144,7 +144,7 @@ def build_queries(manifest: dict[str, Any], split: str) -> list[RetrievalQuery]:
                 query_id=fact["fact_id"],
                 split=split,
                 kind=kind,
-                question=_question(kind, split, fact),
+                question=fact_question(kind, split, fact),
                 user_id=user,
                 model=fact["model"],
                 gold=tuple(

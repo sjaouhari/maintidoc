@@ -97,9 +97,10 @@ untyped_calls_exclude = ["pymupdf"]
 
 [[tool.mypy.overrides]]
 # No type information: pytesseract (no stubs); sentence_transformers, torch and transformers
-# (optional, not installed for the tests: only the `ml` extra and the Kaggle notebooks have them).
+# (optional, not installed for the tests: only the `ml` extra and the Kaggle notebooks have them);
+# mlflow (run with `uv run --with`, see maintidoc/evaluation/mlflow_log.py).
 module = ["pytesseract", "pytesseract.*", "sentence_transformers", "sentence_transformers.*",
-          "torch", "torch.*", "transformers", "transformers.*", "uvicorn"]
+          "torch", "torch.*", "transformers", "transformers.*", "uvicorn", "mlflow"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]

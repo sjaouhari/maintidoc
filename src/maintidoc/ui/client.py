@@ -49,6 +49,10 @@ class ApiClient:
             raise ApiError(response.status_code, _message(response))
         return response
 
+    def health(self) -> dict[str, Any]:
+        result: dict[str, Any] = self._send("GET", "/health").json()
+        return result
+
     def login(self, username: str, password: str) -> dict[str, Any]:
         response = self._send(
             "POST", "/v1/auth/login", data={"username": username, "password": password}

@@ -101,6 +101,8 @@ services:
       <<: *app-env
       RERANKER: ${RERANKER:-base} # none saves ~2 GB on a small laptop
       MCP_URL: http://mcp:8100/mcp # host `mcp` is on the egress allowlist
+      # Raised only for `make eval` (~150 questions in a row), e.g. USER_REQUESTS_PER_HOUR=500.
+      USER_REQUESTS_PER_HOUR: ${USER_REQUESTS_PER_HOUR:-60}
     ports: ["127.0.0.1:8000:8000"]
     volumes:
       - ./data/uploads:/app/data/uploads # uploaded PDFs (D-045)

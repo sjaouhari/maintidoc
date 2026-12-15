@@ -32,6 +32,8 @@ ENV_OVERRIDES: dict[str, tuple[str, ...]] = {
     "MINIO_ENDPOINT": ("services", "minio_endpoint"),
     "API_URL": ("api", "base_url"),
     "MCP_URL": ("services", "mcp_url"),
+    # Raised only for the scenario evaluation (~150 questions in a row, docs/livrables).
+    "USER_REQUESTS_PER_HOUR": ("budgets", "user_requests_per_hour"),
 }
 
 # Secrets are only ever read from the environment (DECISIONS D-012).
