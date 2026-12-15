@@ -143,6 +143,9 @@ generated data, weights or `.env`; use real names.
 - GNU make comes from winget (`ezwinports.make`). Makefile recipes must be shell-neutral (work under
   both cmd and sh): call only `uv` / `docker`; no inline `VAR=x cmd`, no `rm -rf`.
 - Docker Desktop must be started manually before `make up` (7.2 GB RAM for its VM; laptop has 13.8 GB).
+- Starting the full stack (`make app`: API with BGE-M3 + CLIP + reranker) rebooted Windows twice on
+  2026-12-15 and left zero-filled Git files (repaired from the reflog). Do not start it unattended:
+  ask the user (🧑 E). After an unexpected reboot, run `git fsck` before committing.
 - Tesseract is not installed locally: `make ingest` runs in Docker (`docker/app.Dockerfile`); the local
   pipeline refuses to run without OCR unless `--no-ocr`.
 - Use `127.0.0.1`, not `localhost`: on Windows localhost tries IPv6 first and each connection waits ~2 s.
