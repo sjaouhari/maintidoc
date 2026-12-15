@@ -187,7 +187,7 @@ class Retriever:
 
     def select(self, query_text: str, ranked: list[Candidate]) -> Evidence:
         """Steps 3 (threshold), 4 and 5."""
-        threshold = self.settings.rerank_threshold
+        threshold = self.reranker.threshold if self.reranker is not None else None
         kept = [
             c
             for c in ranked

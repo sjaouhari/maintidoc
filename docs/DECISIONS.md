@@ -635,3 +635,58 @@ interprétations d'un point ambigu du cahier des charges sont marquées **[inter
   le plafond reçoit sa réponse ; les suivantes reçoivent 429 jusqu'au lendemain. Le VLM simulé et les
   backends CPU déclarent 0 s. Le compteur est en mémoire : il repart de zéro au redémarrage de l'API
   (limite assumée pour un démonstrateur mono-instance).
+
+## D-052 — Seuil de pertinence propre à chaque reranker (V2, 2026-12-15)
+
+- **Contexte.** Le seuil calibré sur l'ensemble de validation pour `bge-reranker-v2-m3` (0,5547,
+  rapport `eval/reports/20261031-111004-retrieval-val`) n'avait pas été reporté dans la configuration
+  (`rerank_threshold: null`). Un seuil ne vaut que pour le modèle avec lequel il a été mesuré : le
+  reranker adapté aura d'autres scores.
+- **Décision.** `retrieval.rerank_thresholds` donne un seuil par reranker (`base: 0.5547`) ; le seuil
+  est porté par l'objet reranker et appliqué par `Retriever.select`. Le reranker adapté n'en a pas tant
+  que sa propre calibration sur val n'est pas faite ; le reranker lexical des tests n'en a jamais.
+- **Conséquence.** Avec le reranker de base, les passages sous 0,5547 sont écartés avant la rédaction :
+  une question sans passage assez pertinent donne `insufficient_evidence` sans appel au modèle.
+
+## D-053 — Jeu de données d'adaptation du reranker (V2, L2.3, 2026-12-15)
+
+- **Contexte.** Le cahier des charges (§5) demande 800 à 1 500 exemples vérifiés (question, passage
+  pertinent, passage négatif difficile), des ensembles séparés par document ou famille, et l'exemple
+  « une alarme de température contre un voyant semblable d'un autre équipement ».
+- **Décision.** `maintidoc.training.reranker_data` (`make reranker-data`) construit les triplets à partir
+  des requêtes de recherche de chaque ensemble (formulations différentes entre train, val et test) et des
+  éléments extraits des PDF générés, sous la forme exacte que lit le reranker (titre + texte). Découpage
+  par **modèle** (train PC-200, PC-350, CV-55, CV-75 ; val PC-500, CV-110 ; test PC-750, CV-160) : aucun
+  document de test n'est vu à l'entraînement ; les documents transverses (aucun modèle) sont exclus.
+  Quatre sources de négatifs difficiles, deux par question : autre élément du même document, autre
+  document du même modèle (dont une version remplacée), **même fait sur un autre modèle** (même texte,
+  autre valeur : l'exemple du cahier des charges), voisin lexical. Vérification automatique de chaque
+  triplet : le négatif n'est ni un élément or, ni sur une page or, ne contient jamais la valeur attendue,
+  et reste dans son ensemble. Un échantillon stratifié de 100 triplets (ensemble × source) est écrit dans
+  `training/reranker/verification_log.csv` pour la relecture humaine (colonnes `verdict`, `comment`).
+- **Conséquence.** Corpus `ffab0d4b8f41553e` : 886 triplets d'entraînement (122 questions), 464 de
+  validation, 462 de test ; 41 candidats rejetés parce qu'ils contenaient la valeur attendue. La
+  relecture de l'échantillon reste à faire par l'utilisateur (🧑) : tant qu'elle n'est pas faite, les
+  données sont « vérifiées automatiquement » seulement.
+
+## D-054 — Entraînement sur Kaggle et protocole de comparaison (V2, L2.4–L2.5, 2026-12-15)
+
+- **Contexte.** Pas de GPU local ; `bge-reranker-v2-m3` (568 M de paramètres) ne s'entraîne pas sur le
+  portable (mémoire). La comparaison doit porter sur sans reranker / reranker d'origine / reranker adapté.
+- **Décision.** `training/reranker/train_reranker.py`, recopié tel quel dans
+  `notebooks/kaggle_reranker_training.ipynb` (un test vérifie la copie) : `CrossEncoderTrainer` de
+  sentence-transformers 6.2.0, perte d'entropie croisée binaire (scores dans [0, 1] comme le modèle
+  d'origine), T4 en fp16 (jamais bf16), attention SDPA, gradient checkpointing, lots de 8 × 2,
+  4 époques au plus, arrêt anticipé sur le nDCG@5 de validation (patience 1), meilleure époque gardée.
+  Bibliothèques épinglées dans le notebook, vérifiées sur PyPI. Suivi MLflow 3 (magasin SQLite téléchargé
+  avec le modèle) et `results.json` (révision du modèle de base, empreintes des données, empreinte
+  SHA-256 des poids). Le modèle adapté est un dossier local `models/reranker-finetuned` (non versionné) ;
+  sa « révision » dans `configs/settings.yaml` est le début de l'empreinte des poids, **vérifiée au
+  chargement** (un autre fichier sous le même nom est refusé). Comparaison L2.5 par `make eval-reranker` :
+  recherche complète sur l'ensemble de test, Recall@5, nDCG@5, MRR@10, avec et sans filtre de modèle ;
+  qualité des réponses par l'évaluation des scénarios relancée avec `RERANKER=finetuned`.
+- **Conséquence.** Le chemin complet du script a été exécuté sur CPU avec un modèle minuscule
+  (`cross-encoder/ms-marco-TinyBERT-L2-v2`, 2 époques) pour vérifier le code avant la session Kaggle ;
+  ces chiffres ne sont pas des résultats et ne sont pas rapportés. Les résultats réels viendront de
+  l'exécution Kaggle (🧑), quels qu'ils soient.
+

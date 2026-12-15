@@ -4,7 +4,8 @@ Policy decided in code before any model call (prompt §5.10):
 - risky request -> refused, pointing to the lockout procedure;
 - photo unusable, or equipment not identifiable while no model is known -> needs_clarification;
 - photo of equipment outside the corpus (readable plate, unknown model) -> insufficient_evidence;
-- no evidence above the threshold -> insufficient_evidence.
+- no evidence above the threshold -> insufficient_evidence;
+- no model known while the best sources cover several models -> needs_clarification.
 Otherwise the model answers; the answer is verified; on failure it is regenerated once, then
 downgraded to insufficient_evidence keeping only the verified claims.
 """
@@ -37,6 +38,7 @@ from maintidoc.vlm.base import VLMBackend, VLMRequest, VLMResponse
 from maintidoc.vlm.structured import StructuredOutputError, generate_structured
 
 CLARIFY_NAMEPLATE = "Pouvez-vous photographier la plaque signalétique ?"
+CLARIFY_MODEL = "De quel modèle d'équipement s'agit-il (ou quel repère, par exemple EQ-PC200-01) ?"
 CONSIGNATION = (
     "Appliquer la procédure de consignation (document consignation, CON-002) "
     "et prévenir le responsable de maintenance."
@@ -139,6 +141,17 @@ def pre_search_decision(inputs: AnswerInputs) -> AnswerOutput | None:
     return None
 
 
+def ambiguous_models(inputs: AnswerInputs, evidence: Evidence) -> list[str]:
+    """Models of the evidence when no model is known and the best passage is model-specific but
+    the passages cover several models (their values differ): asking beats guessing."""
+    if resolve_equipment(inputs.intent, inputs.visual)[1] is not None or not evidence.texts:
+        return []
+    if not evidence.texts[0].payload.get("equipment_models"):
+        return []  # the best source is general (safety, lockout): no model needed
+    models = sorted({m for c in evidence.texts for m in c.payload.get("equipment_models", [])})
+    return models if len(models) >= 2 else []
+
+
 def policy_decision(inputs: AnswerInputs) -> AnswerOutput | None:
     decided = pre_search_decision(inputs)
     if decided is not None:
@@ -149,6 +162,15 @@ def policy_decision(inputs: AnswerInputs) -> AnswerOutput | None:
             "Les documents auxquels vous avez accès ne permettent pas de "
             "répondre à cette question.",
             uncertainties=["Aucune source pertinente au-dessus du seuil."],
+        )
+    models = ambiguous_models(inputs, inputs.evidence)
+    if models:
+        return _output(
+            "needs_clarification",
+            "Les documents trouvés concernent plusieurs modèles d'équipement, avec des valeurs "
+            f"différentes ({', '.join(models[:4])}) : le modèle doit être précisé.",
+            clarification_question=CLARIFY_MODEL,
+            uncertainties=[f"Modèle non indiqué ; sources pour {len(models)} modèles."],
         )
     return None
 

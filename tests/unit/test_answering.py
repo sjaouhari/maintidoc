@@ -5,7 +5,12 @@ from typing import Any
 
 import pytest
 
-from maintidoc.agent.answering import CLARIFY_NAMEPLATE, AnswerInputs, answer_question
+from maintidoc.agent.answering import (
+    CLARIFY_MODEL,
+    CLARIFY_NAMEPLATE,
+    AnswerInputs,
+    answer_question,
+)
 from maintidoc.agent.budgets import BudgetExceededError, RequestBudget
 from maintidoc.agent.intent import read_intent
 from maintidoc.agent.prompts import PromptRegistry
@@ -202,6 +207,35 @@ def test_out_of_scope_equipment_is_not_answered() -> None:
     )
     result = run("Que signifie le voyant rouge ?", MockBackend(), visual=boiler)
     assert result.output.status == "insufficient_evidence" and result.decided_by_policy
+
+
+def with_models(c: Candidate, *models: str) -> Candidate:
+    return Candidate(c.chunk_id, {**c.payload, "equipment_models": list(models)}, 0.01, 0.9)
+
+
+def test_no_model_and_sources_for_several_models_asks_which_model() -> None:
+    backend = MockBackend()
+    evidence = Evidence("q", [with_models(TABLE, "PC-200"), with_models(GUIDE_350, "PC-350")], [])
+    result = run("Que signifie le voyant TEMP orange allumé ?", backend, evidence=evidence)
+    assert result.output.status == "needs_clarification"
+    assert result.output.clarification_question == CLARIFY_MODEL
+    assert "PC-200, PC-350" in result.output.answer and backend.calls == []
+    named = run("Sur la PC-200, que signifie le voyant TEMP orange ?", backend, evidence=evidence)
+    assert named.output.status != "needs_clarification"
+
+
+def test_a_general_best_source_needs_no_model() -> None:
+    general = cand("consignation", "2.0", 1, "para_1_3", text="Étapes de la consignation")
+    evidence = Evidence(
+        "q", [general, with_models(TABLE, "PC-200"), with_models(NOTE, "PC-350")], []
+    )
+    backend = MockBackend(
+        {
+            "answer": [answer_json([("Consigner avant d'intervenir.", [general])])],
+            "evidence_check": [all_supported(1)],
+        }
+    )
+    assert run("Comment consigner ?", backend, evidence=evidence).output.status == "answered"
 
 
 def test_no_evidence_means_insufficient_evidence_without_model_call() -> None:

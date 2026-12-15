@@ -8,7 +8,7 @@ EVAL_ARGS ?= --backend mock --reranker base --split val
 RETRIEVAL_ARGS ?= --split val --rerankers none base
 
 .DEFAULT_GOAL := help
-.PHONY: help sync up down app corpus ingest eval-retrieval test test-security test-integration lint format eval rollback
+.PHONY: help sync up down app corpus ingest eval-retrieval reranker-data eval-reranker test test-security test-integration lint format eval rollback
 
 help:
 	$(info make sync              install the pinned Python environment)
@@ -22,6 +22,8 @@ help:
 	$(info make lint              ruff + mypy)
 	$(info make format            auto-format and fix lint issues)
 	$(info make eval-retrieval    retrieval metrics in Docker, options in RETRIEVAL_ARGS)
+	$(info make reranker-data     reranker training triples + verification sample (V2))
+	$(info make eval-reranker     none / base / fine-tuned reranker on the test split (V2))
 	$(info make eval              run the evaluation, options in EVAL_ARGS)
 	$(info make rollback TAG=x    redeploy the images tagged x)
 
@@ -45,6 +47,12 @@ ingest:
 
 eval-retrieval:
 	$(COMPOSE) --profile jobs run --rm app python -m maintidoc.evaluation.retrieval_eval $(RETRIEVAL_ARGS)
+
+reranker-data:
+	$(UV) run python -m maintidoc.training.reranker_data
+
+eval-reranker:
+	$(COMPOSE) --profile jobs run --rm app python -m maintidoc.evaluation.retrieval_eval --split test --rerankers none base finetuned
 
 test:
 	$(UV) run pytest -m "not integration"

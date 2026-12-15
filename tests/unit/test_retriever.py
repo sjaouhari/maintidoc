@@ -37,8 +37,11 @@ def client(small_corpus: Path) -> VectorIndex:
     return vectors
 
 
-def retriever(client: VectorIndex, settings: RetrievalSettings = BASE) -> Retriever:
-    return Retriever(client, FakeTextEmbedder(), FakeImageEmbedder(), LexicalReranker(), settings)
+def retriever(
+    client: VectorIndex, settings: RetrievalSettings = BASE, threshold: float | None = None
+) -> Retriever:
+    reranker = LexicalReranker(threshold)
+    return Retriever(client, FakeTextEmbedder(), FakeImageEmbedder(), reranker, settings)
 
 
 def test_pump_question_finds_the_pump_guide(client: VectorIndex) -> None:
@@ -64,11 +67,14 @@ def test_results_respect_the_user_groups(client: VectorIndex) -> None:
 
 
 def test_high_threshold_means_insufficient_evidence(client: VectorIndex) -> None:
-    strict = BASE.model_copy(update={"rerank_threshold": 1.01})
     query = EvidenceQuery(
         "Que signifie le voyant TEMP orange ?", DEMO_USERS["tech.pompes"], "PC-200"
     )
-    assert retriever(client, strict).find_evidence(query).insufficient
+    assert retriever(client, threshold=1.01).find_evidence(query).insufficient
+
+
+def test_each_reranker_gets_its_own_calibrated_threshold() -> None:
+    assert BASE.rerank_thresholds == {"base": 0.5547}  # eval/reports/20261031-111004-retrieval-val
 
 
 def test_photo_adds_an_image_search(client: VectorIndex) -> None:

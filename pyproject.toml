@@ -65,9 +65,9 @@ packages = ["src/maintidoc", "services/mcp_maintenance", "services/vlm_server"]
 line-length = 100
 target-version = "py311"
 src = ["src", "services", "tests"]
-# Generated from services/vlm_server/server.py by notebooks/make_vlm_server_notebook.py:
-# formatting it would change the embedded server copy (checked by a test).
-extend-exclude = ["notebooks/kaggle_vlm_server.ipynb"]
+# Generated from services/vlm_server/server.py and training/reranker/train_reranker.py by the
+# notebooks/make_*_notebook.py scripts: formatting would change the embedded copies (checked by tests).
+extend-exclude = ["notebooks/kaggle_vlm_server.ipynb", "notebooks/kaggle_reranker_training.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "S", "RUF"]
@@ -79,6 +79,7 @@ allowed-confusables = ["’", "«", "»", "–", " "]
 # Seeded pseudo-random generators make the synthetic corpus reproducible; no security use.
 "src/maintidoc/corpus/**" = ["S311"]
 "services/mcp_maintenance/seed.py" = ["S311"]
+"src/maintidoc/training/reranker_data.py" = ["S311"]
 # French document text: each sentence stays on one line so it can be proofread as written.
 "src/maintidoc/corpus/documents.py" = ["E501"]
 # French notebook text in the notebook generators, kept as written.

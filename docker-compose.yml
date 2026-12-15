@@ -55,6 +55,7 @@ services:
       - ./data:/app/data # generated corpus in, data/index/index_manifest.json out
       - ./eval/reports:/app/eval/reports # evaluation reports out
       - hf-cache:/home/app/.cache/huggingface # models are downloaded once
+      - ./models:/app/models:ro # fine-tuned reranker (V2), not versioned
       # Current code and settings, read-only: a code change needs no image rebuild
       # (the image is rebuilt only when dependencies change).
       - ./src:/app/src:ro
@@ -105,6 +106,7 @@ services:
       - ./data/uploads:/app/data/uploads # uploaded PDFs (D-045)
       - ./data/index:/app/data/index # figure description cache
       - hf-cache:/home/app/.cache/huggingface
+      - ./models:/app/models:ro # fine-tuned reranker (V2), not versioned
       - ./src:/app/src:ro
       - ./configs:/app/configs:ro
       - ./prompts:/app/prompts:ro

@@ -115,7 +115,8 @@ class RetrievalSettings(_Section):
     fused_top_k: int = Field(gt=0)
     keep_text: int = Field(gt=0)
     keep_figures: int = Field(ge=0)
-    rerank_threshold: float | None = None
+    # Calibrated per reranker on val: a threshold only fits the model it was measured with.
+    rerank_thresholds: dict[Literal["base", "finetuned"], float] = Field(default_factory=dict)
     # Agentic search (D-037): tool-choice rounds and tool calls per round.
     agent_max_steps: int = Field(ge=1, le=3)
     agent_max_tool_calls: int = Field(ge=1, le=3)
