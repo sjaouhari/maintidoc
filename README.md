@@ -18,9 +18,13 @@ Le projet suit les quatre étapes de la feuille de route (détail dans [docs/PLA
 | Version | Étape | État |
 |---|---|---|
 | V1 | RAG agentique multimodal | livrée (voir ci-dessous) |
-| V2 | Fine-tuning du reranker | à faire (entraînement sur GPU Kaggle) |
+| V2 | Multimodalité et fine-tuning du reranker | données et notebook prêts ; entraînement à lancer sur GPU Kaggle |
 | V3 | Orchestration agentique, MCP, validation humaine des tickets | livrée (voir ci-dessous) |
-| V4 | Bot Telegram, sécurité, déploiement, évaluation complète | à faire |
+| V4 | Bot Telegram, sécurité, déploiement, évaluation complète | code, tests et documentation faits ; série d'évaluation à lancer |
+
+Les étapes qui demandent un GPU, un compte Telegram ou la pile complète sont listées dans
+[docs/PLAN.md](docs/PLAN.md) (points 🧑). Aucun chiffre n'est publié sans exécution réelle enregistrée
+dans `eval/reports/`.
 
 ## Ce que fait la version V1
 
@@ -54,16 +58,33 @@ Le projet suit les quatre étapes de la feuille de route (détail dans [docs/PLA
 Détails, tests et script de démonstration :
 [docs/livrables/05_orchestration_mcp_v3.md](docs/livrables/05_orchestration_mcp_v3.md).
 
+## Ce que la version V4 ajoute
+
+- **Bot Telegram** (aiogram) : questions, photos, historique, tickets et approbation depuis Telegram.
+  Le compte Telegram est lié à un compte MaintiDoc par un code à usage unique obtenu dans l'interface
+  web ; le bot n'a que les droits de l'utilisateur lié et passe par les mêmes contrôles de l'API.
+- **Sécurité** : une ou plusieurs vérifications automatiques par règle (`tests/security/`), dont un
+  modèle « crédule » qui obéit à toutes les injections : rien ne passe. Intégration continue GitHub
+  Actions : ruff, mypy, tests, gitleaks, pip-audit.
+- **Évaluation** : 150 scénarios générés depuis la vérité terrain (texte, images, MCP, sources absentes
+  ou contradictoires, accès et validation humaine, injections), exécutés contre l'API ; rapport des
+  indicateurs du cahier des charges dans `eval/reports/`, journalisé dans MLflow.
+- **Déploiement** : Docker Compose complet, versions figées, publication et retour arrière par
+  étiquettes (`make release`, `make rollback`).
+- **Documentation** : guide utilisateur, documentation technique, fiche de limites, script de
+  démonstration et liste de contrôle de la soutenance.
+
 ## Architecture
 
 ```
-Streamlit ──► FastAPI (JWT, quotas, contrôle d'accès à l'affichage, décisions sur les tickets)
-                 └─► Agent : analyse de la photo → choix des outils (LangGraph ToolNode)
-                        ├─ search_documents / search_tables / search_figures ─► PGVector (LlamaIndex)
-                        ├─ fusion RRF → reranker → sélection (6 passages + 2 images)
-                        ├─ VLM : simulé | Kaggle (Qwen2.5-VL-7B 4 bits) | Ollama
-                        ├─ client MCP (un par requête, jeton de l'utilisateur) ─► serveur MCP (SQLite)
-                        └─ graphe d'approbation : review (interrupt) → create | reject
+Streamlit ─┐
+Telegram ──┴─► FastAPI (JWT, quotas, contrôle d'accès à l'affichage, décisions sur les tickets)
+                   └─► Agent : analyse de la photo → choix des outils (LangGraph ToolNode)
+                          ├─ search_documents / search_tables / search_figures ─► PGVector (LlamaIndex)
+                          ├─ fusion RRF → reranker → sélection (6 passages + 2 images)
+                          ├─ VLM : simulé | Kaggle (Qwen2.5-VL-7B 4 bits) | Ollama
+                          ├─ client MCP (un par requête, jeton de l'utilisateur) ─► serveur MCP (SQLite)
+                          └─ graphe d'approbation : review (interrupt) → create | reject
 PostgreSQL + pgvector : métadonnées, vecteurs, checkpoints chiffrés · MinIO : PDF, pages, figures
 ```
 
@@ -139,7 +160,12 @@ Puis `make app` de nouveau. Avec un VLM réel, `make ingest` génère aussi les 
 | `make test-security` | tests de sécurité seuls |
 | `make test-integration` | tests sur la pile Docker (`make up`, `make ingest`, `make app` d'abord) |
 | `make lint` | ruff + mypy strict |
+| `make bot` | ajoute le bot Telegram (`BOT_API_KEY` et `TELEGRAM_BOT_TOKEN` dans `.env`) |
 | `make eval-retrieval` | métriques de recherche (Recall@5, nDCG@5, MRR@10) dans `eval/reports/` |
+| `make reranker-data` / `make eval-reranker` | données d'adaptation du reranker / comparaison aucun, base, adapté |
+| `make eval` | les 150 scénarios contre l'API démarrée (relever `USER_REQUESTS_PER_HOUR`, voir L4.5) |
+| `make mlflow-log` | indexe les rapports de `eval/reports/` dans MLflow (`eval/mlflow.db`) |
+| `make release TAG=…` / `make rollback TAG=…` | étiqueter l'image / revenir à une version (voir L4.3) |
 
 ## Organisation du dépôt
 
@@ -152,6 +178,10 @@ src/maintidoc/
                client MCP, brouillon et graphe d'approbation des tickets, checkpoints chiffrés
   vlm/         backends simulé, Transformers (Kaggle), distant (OpenAI-compatible, Ollama)
   api/  ui/    FastAPI, Streamlit
+  bot/         bot Telegram (conversation testable sans Telegram + couche aiogram)
+  auth/        comptes, jetons JWT, liaison des comptes Telegram
+  evaluation/  bancs de recherche et des 150 scénarios, relevé des ressources, MLflow
+  training/    données d'adaptation du reranker (entraînement : training/reranker/, notebooks/)
   security/    jetons d'approbation, liste blanche des sorties réseau
 services/
   mcp_maintenance/  serveur MCP de maintenance (FastMCP, SQLite)
@@ -159,6 +189,7 @@ services/
 prompts/       prompts versionnés (empreintes figées dans versions.lock.json)
 data/catalog/  vérité terrain du corpus fictif (le corpus généré n'est pas versionné)
 tests/         unit/, security/ (règles de sécurité), integration/ (pile Docker)
+eval/reports/  rapports d'évaluation réels (versionnés)
 docs/          PLAN, DECISIONS, livrables
 ```
 
@@ -169,6 +200,14 @@ docs/          PLAN, DECISIONS, livrables
 - Activité Partie I : [note technique](docs/livrables/03_note_technique_rag.md)
 - [Script de démonstration V1](docs/livrables/04_demo_v1.md)
 - L3.1 à L3.6 [Orchestration agentique, MCP et validation humaine](docs/livrables/05_orchestration_mcp_v3.md)
+- L2.1 à L2.6 [Multimodalité et fine-tuning du reranker](docs/livrables/06_finetuning_v2.md)
+- L4.5 [Évaluation par scénarios](docs/livrables/07_evaluation_v4.md)
+- L4.4 [Sécurité et intégration continue](docs/livrables/08_securite_v4.md)
+- L4.3 [Déploiement, versions et retour arrière](docs/livrables/09_deploiement_v4.md)
+- L4.6 [Documentation utilisateur](docs/livrables/10_documentation_utilisateur.md),
+  [documentation technique](docs/livrables/11_documentation_technique.md),
+  [fiche de limites](docs/livrables/12_fiche_limites.md)
+- L4.7 [Démonstration finale et liste de contrôle de la soutenance](docs/livrables/13_demo_soutenance.md)
 
 Le cahier des charges et les supports de l'enseignant (`docs/brief.pdf`, `docs/sources/`) ne sont pas
 versionnés.

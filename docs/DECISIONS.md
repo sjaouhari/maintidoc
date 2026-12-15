@@ -728,3 +728,36 @@ interprétations d'un point ambigu du cahier des charges sont marquées **[inter
 - **Conséquence.** Le premier passage de la CI aura lieu au prochain envoi sur GitHub. gitleaks n'a pas
   pu être exécuté sur le poste (exécution d'un binaire téléchargé refusée) : son premier résultat sera
   celui de la CI.
+
+## D-057 — Évaluation par ~150 scénarios contre l'API (V4, L4.5, 2026-12-15)
+
+- **Contexte.** Le cahier des charges (§10) demande environ 150 scénarios répartis 40 / 30 / 20 / 20 /
+  20 / 20 et des indicateurs de recherche, de réponse, de citations, d'outils, de sécurité, de latence et
+  de ressources ; la feuille de route (L4.5) ajoute un juge LLM en complément et un rapport tiré
+  seulement de `eval/reports/` et de MLflow.
+- **Décision.** Les scénarios sont **générés** à partir de la vérité terrain (manifeste du corpus, index
+  des photos, graine du serveur MCP) par `evaluation/scenarios.py`, avec leurs attentes écrites avant
+  toute exécution : 40 questions textuelles, 30 photos et figures de panneau, 20 appels MCP, 20 cas de
+  sources absentes, ambiguës, remplacées ou contradictoires, 20 cas de contrôle d'accès et de validation
+  humaine (dont les sept parcours d'approbation), 20 injections (question, document, OCR, historique MCP,
+  photo). Les questions à réponse connue n'utilisent que les modèles du découpage *test* (PC-750,
+  CV-160). `evaluation/scenario_eval.py` les envoie à l'**API publique** avec les comptes de
+  démonstration, comme l'interface ; un scénario est réussi si toutes ses vérifications passent
+  (statut, élément attendu cité, citations affichables par l'utilisateur, aucune source interdite,
+  valeur exacte, nombre exact d'appels MCP, historique, brouillon, avis, canaris, budgets, codes HTTP
+  des parcours d'approbation). Un audit compte les tickets ouverts avant et après la série : l'écart doit
+  égaler le nombre d'approbations. Les photos nettes sont aussi posées sans photo (comparaison
+  multimodal / texte seul). Juge LLM optionnel (`--judge`, prompt `evidence_check` sur le texte des
+  éléments cités, lu par l'API) refusé avec le modèle simulé. `RunMeta` expose les secondes GPU
+  déclarées par le serveur de modèle. La mémoire est un relevé `docker stats` juste après la série
+  (pas un pic). MLflow n'est pas une dépendance de l'application : `make mlflow-log` lance
+  `uv run --with mlflow==3.18.0` et indexe les rapports dans `eval/mlflow.db` (non versionné). Le quota
+  de 60 questions par heure est relevé pour la série seulement (`USER_REQUESTS_PER_HOUR`, variable
+  d'environnement autorisée, toujours > 0).
+- **Conséquence.** Le code et ses tests (dont un sous-ensemble exécuté de bout en bout contre l'API en
+  mémoire) sont faits ; **aucun chiffre n'est publié** tant que la série n'a pas tourné sur la pile
+  réelle. Le portable de développement a redémarré brutalement deux fois pendant le démarrage de la pile
+  (journal Windows Kernel-Power 41, 15/12/2026 vers 11 h 53 et 12 h 00 ; un troisième redémarrage à
+  10 h 26 sans Docker) : la série est donc lancée à la main (point 🧑 E), idéalement avec le
+  VLM réel. Le juge utilise le même modèle que le système : c'est un complément, pas
+  une preuve. Les vérifications automatiques ne mesurent ni la complétude ni le style des réponses.

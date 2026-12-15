@@ -26,6 +26,14 @@ Goal set by the user: finish early.
 - [ ] B — review the corpus look and French (non-blocking)
 - [ ] C — start the Kaggle VLM server (or Ollama), put URL + key in `.env`
 - [ ] Create the Telegram bot with BotFather and put its token in `.env` (before V4)
+- [ ] D — run `notebooks/kaggle_reranker_training.ipynb` on a T4, copy the weights to
+      `models/reranker-finetuned/`, set its revision and threshold; review the 100 rows of
+      `training/reranker/verification_log.csv` (docs/livrables/06_finetuning_v2.md)
+- [ ] E — run the 150 scenarios on the full stack (`make eval`, ideally with the real VLM and
+      `--judge`), commit the report (docs/livrables/07_evaluation_v4.md §5). The laptop rebooted twice
+      while starting the full stack on 2026-12-15: close other applications first (D-057)
+- [ ] F — push to GitHub (first CI run: gitleaks, pip-audit), then `git tag v4.0.0` +
+      `make release TAG=v4.0.0`
 
 ## V1 — Étape 1 : RAG agentique multimodal (L1.1–L1.6 + Activité Partie I)
 
@@ -61,7 +69,8 @@ with verifiable document/page references; another group's documents never appear
       versioned adapted reranker
 - [ ] L2.5 comparison none / base / adapted (nDCG@5, MRR@10, answer quality) on test, saved whatever the
       outcome
-- [ ] L2.6 V2 app: text + photo, clarification on ambiguity, README + demo
+- [x] L2.6 V2 app: text + photo, clarification on ambiguity (unreadable photo, no model while the
+      sources cover several models), README + demo (docs/livrables/06, 13)
 
 ## V3 — Étape 3 : Orchestration agentique et MCP (L3.1–L3.6)
 
@@ -80,14 +89,22 @@ with verifiable document/page references; another group's documents never appear
 
 - [ ] L4.1 Telegram bot (aiogram, D-036): `/start /ask /analyze /history /tickets /create_ticket /approve
       /cancel`, photo upload, account linking by one-time code, every permission checked by the API
-- [ ] L4.2 backend with identities (web + Telegram accounts mapped to app users)
+      — code done, conversation tested end to end against the API (D-055); live check waits for the
+      BotFather token (🧑)
+- [x] L4.2 backend with identities (web + Telegram accounts mapped to app users) (D-055,
+      tests/security/test_bot_identity.py)
 - [ ] L4.3 full Docker Compose + installation guide; versions recorded; tagged images + `make rollback`
+      — guide and versions written (docs/livrables/09_deploiement_v4.md); `make release` / `make
+      rollback` not run yet (🧑 F)
 - [ ] L4.4 security suite (all hard rules, injection, access control, approval) + CI (ruff, mypy, tests,
-      gitleaks, pip-audit)
+      gitleaks, pip-audit) — suite done, one or more tests per rule incl. a gullible-model injection
+      test (docs/livrables/08_securite_v4.md); CI written, first run at the first push (🧑 F)
 - [ ] L4.5 ~150 scenarios (40/30/20/20/20/20), latency, citations, security, resources, GPU time,
       LLM-as-judge groundedness as a complement; report only from `eval/reports/` + MLflow
-- [ ] L4.6 user + technical documentation (French), limits sheet
-- [ ] L4.7 demo script + defense checklist
+      — generator, runner, judge, resources, MLflow logging done and tested (D-057); the real run
+      waits for 🧑 E
+- [x] L4.6 user + technical documentation (French), limits sheet (docs/livrables/10, 11, 12)
+- [x] L4.7 demo script + defense checklist (docs/livrables/13_demo_soutenance.md)
 
 ## Definition of done
 
