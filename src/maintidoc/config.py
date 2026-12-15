@@ -46,6 +46,8 @@ SECRET_NAMES = frozenset(
         "MINIO_ROOT_PASSWORD",
         "VLM_API_KEY",
         "DEMO_PASSWORD",
+        "BOT_API_KEY",  # the Telegram bot's key to the bot endpoints of the API (V4)
+        "TELEGRAM_BOT_TOKEN",  # from BotFather, read by the bot service only
     }
 )
 

@@ -1,4 +1,5 @@
-"""The interface's HTTP client to the API. The interface holds no rule: the API checks all."""
+"""HTTP client to the API, used by the web interface and the Telegram bot. Neither holds a rule:
+the API checks everything."""
 
 from __future__ import annotations
 
@@ -32,8 +33,17 @@ class ApiClient:
         """A question on CPU can take tens of seconds: generous timeout."""
         return cls(httpx2.Client(base_url=base_url, timeout=timeout))
 
-    def _send(self, method: str, path: str, token: str | None = None, **kwargs: Any) -> Any:
+    def _send(
+        self,
+        method: str,
+        path: str,
+        token: str | None = None,
+        bot_key: str | None = None,
+        **kwargs: Any,
+    ) -> Any:
         headers = {"Authorization": f"Bearer {token}"} if token else {}
+        if bot_key:
+            headers["X-Bot-Key"] = bot_key
         response = self._client.request(method, path, headers=headers, **kwargs)
         if response.status_code != 200:
             raise ApiError(response.status_code, _message(response))
@@ -111,3 +121,27 @@ class ApiClient:
         path = f"/v1/tickets/{request_id}/decision"
         result: dict[str, Any] = self._send("POST", path, token, json=decision).json()
         return result
+
+    # --- V4: Telegram accounts ------------------------------------------------------------
+
+    def link_code(self, token: str) -> dict[str, Any]:
+        result: dict[str, Any] = self._send("POST", "/v1/link-codes", token).json()
+        return result
+
+    def unlink_telegram(self, token: str) -> dict[str, Any]:
+        result: dict[str, Any] = self._send("DELETE", "/v1/links/telegram", token).json()
+        return result
+
+    def bot_link(self, bot_key: str, telegram_id: str, code: str) -> dict[str, Any]:
+        body = {"telegram_id": telegram_id, "code": code}
+        result: dict[str, Any] = self._send(
+            "POST", "/v1/bot/link", bot_key=bot_key, json=body
+        ).json()
+        return result
+
+    def bot_token(self, bot_key: str, telegram_id: str) -> str:
+        """A short access token of the user linked to this Telegram account."""
+        body = {"telegram_id": telegram_id}
+        response = self._send("POST", "/v1/bot/token", bot_key=bot_key, json=body)
+        token: str = response.json()["access_token"]
+        return token

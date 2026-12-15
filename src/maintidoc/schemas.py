@@ -350,6 +350,19 @@ class TicketDecision(_Contract):
         return self
 
 
+TELEGRAM_ID_PATTERN = r"^[0-9]{1,20}$"
+
+
+class TelegramAccount(_Contract):
+    """A Telegram account, as sent by the bot (body of the bot endpoints, V4)."""
+
+    telegram_id: str = Field(pattern=TELEGRAM_ID_PATTERN)
+
+
+class TelegramLink(TelegramAccount):
+    code: str = Field(min_length=1, max_length=32)
+
+
 class TicketOutcome(_Contract):
     """State of a ticket request after a decision."""
 

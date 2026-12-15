@@ -1,7 +1,7 @@
 # MaintiDoc — Docker Compose.
 # `make up` starts the infrastructure; `make ingest` and `make eval-retrieval` run one-off jobs
 # in the application image (profile "jobs"); `make app` adds the demo maintenance MCP server,
-# the API and the interface (profile "app").
+# the API and the interface (profile "app"); `make bot` adds the Telegram bot (profile "bot").
 # Ports are bound to 127.0.0.1 only: nothing is exposed on the local network.
 # Secrets come from .env (copy .env.example), never from this file.
 name: maintidoc
@@ -136,6 +136,25 @@ services:
     depends_on:
       api: {condition: service_healthy}
     mem_limit: 512m
+
+  bot:
+    # Telegram bot (V4, L4.1), long polling: no inbound port. Its own profile, because it needs
+    # TELEGRAM_BOT_TOKEN (BotFather). It only calls the API, with the linked user's token.
+    profiles: ["bot"]
+    image: maintidoc-app:${MAINTIDOC_TAG:-latest}
+    command: ["python", "-m", "maintidoc.bot.main"]
+    environment:
+      API_URL: http://api:8000
+      # Only the bot's two secrets, not the whole .env. A missing one stops the bot at start
+      # with a clear message (a `:?` check here would also block the other profiles).
+      BOT_API_KEY: ${BOT_API_KEY:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    volumes:
+      - ./src:/app/src:ro
+      - ./configs:/app/configs:ro
+    depends_on:
+      api: {condition: service_healthy}
+    mem_limit: 256m
 
 volumes:
   postgres-data:

@@ -690,3 +690,24 @@ interprétations d'un point ambigu du cahier des charges sont marquées **[inter
   ces chiffres ne sont pas des résultats et ne sont pas rapportés. Les résultats réels viendront de
   l'exécution Kaggle (🧑), quels qu'ils soient.
 
+## D-055 — Bot Telegram et identités de messagerie (V4, L4.1–L4.2, 2026-12-15)
+
+- **Contexte.** La feuille de route demande un bot relié à FastAPI, des comptes de messagerie associés à
+  des identités applicatives autorisées et des permissions vérifiées côté serveur.
+- **Décision.** Bot aiogram 3 (D-036) en *long polling* (aucun port entrant), service `bot` de Docker
+  Compose (profil `bot`). La logique est dans `bot/conversation.py`, sans Telegram (testée contre l'API
+  réelle en mémoire) ; `bot/main.py` n'est qu'une fine couche aiogram, limitée aux conversations
+  privées. Liaison : l'utilisateur connecté à l'interface web obtient un code de 8 caractères (10 min,
+  usage unique, stocké haché, remplacé par un nouveau code) et l'envoie au bot (`/start CODE`). L'API
+  enregistre le lien sous la forme d'un HMAC de l'identifiant Telegram avec `USER_HASH_SALT` (jamais
+  l'identifiant brut). Pour chaque message, le bot demande à l'API, avec sa clé de service
+  `BOT_API_KEY`, un jeton de 5 minutes de l'utilisateur lié ; tous les appels suivants passent par les
+  mêmes routes et contrôles que l'interface web. 5 tentatives de liaison par heure et par compte
+  Telegram. Déliaison depuis l'interface web. Le bot garde seulement, par compte, le dernier brouillon
+  affiché (identifiant de demande + empreinte) : `/approve` approuve exactement ce contenu. Textes en
+  clair (aucun Markdown interprété). Nouveaux secrets `BOT_API_KEY` et `TELEGRAM_BOT_TOKEN` ; sans
+  `BOT_API_KEY`, les routes du bot répondent 503.
+- **Conséquence.** Une clé de bot compromise permet d'agir au nom des comptes **déjà liés** (jamais des
+  autres) : limite inscrite dans la fiche de limites. Les brouillons en attente du bot sont en mémoire :
+  un redémarrage du bot les oublie, il faut alors reposer la demande (rien n'est créé sans `/approve`).
+

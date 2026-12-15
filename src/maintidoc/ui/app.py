@@ -1,5 +1,6 @@
 """Streamlit interface (French): login, question + photo, cited answer, PDF upload (V1);
-equipment history, open tickets and the approval of a ticket draft (V3).
+equipment history, open tickets and the approval of a ticket draft (V3); Telegram account
+linking code (V4).
 
 Run with `make ui` (the API must be running: `make api`). The page only calls the API: access
 control, limits and quotas are all enforced there.
@@ -253,6 +254,23 @@ def upload_page(token: str, user: dict[str, Any]) -> None:
             )
 
 
+def telegram_panel(token: str) -> None:
+    """A one-time code to link a Telegram account to this user (V4), and the unlinking."""
+    with st.expander("Compte Telegram"):
+        st.caption(
+            "Obtenez un code, puis envoyez « /start CODE » au bot MaintiDoc dans une conversation "
+            "privée. Le code est valable 10 minutes et ne sert qu'une fois."
+        )
+        try:
+            if st.button("Obtenir un code de liaison"):
+                st.code(api().link_code(token)["code"], language=None)
+            if st.button("Délier mes comptes Telegram"):
+                removed = api().unlink_telegram(token)["removed"]
+                st.info(f"{removed} compte(s) délié(s).")
+        except ApiError as error:
+            st.error(str(error))
+
+
 def main() -> None:
     st.set_page_config(page_title="MaintiDoc", page_icon="🔧")
     if "token" not in st.session_state:
@@ -262,6 +280,7 @@ def main() -> None:
     with st.sidebar:
         st.write(f"**{user['display_name']}**")
         st.caption("Groupes : " + ", ".join(user["groups"]))
+        telegram_panel(token)
         if st.button("Se déconnecter"):
             st.session_state.clear()
             st.rerun()

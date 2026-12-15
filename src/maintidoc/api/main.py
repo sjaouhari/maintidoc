@@ -18,8 +18,9 @@ from maintidoc.agent.service import Assistant, MaintenanceFactory
 from maintidoc.agent.tickets import TicketWorkflow
 from maintidoc.api.app import Services, create_app
 from maintidoc.api.quotas import GpuQuota, RequestQuota
+from maintidoc.auth.identities import Identities, PostgresIdentityStore
 from maintidoc.auth.users import DEMO_USERS
-from maintidoc.config import REPO_ROOT, Settings, get_secret, get_settings
+from maintidoc.config import REPO_ROOT, MissingSecretError, Settings, get_secret, get_settings
 from maintidoc.ingestion.embedders import IMAGE_DIM, TEXT_DIM, llama_embed_models, make_embedders
 from maintidoc.ingestion.extract import ExtractionSettings
 from maintidoc.ingestion.ocr import make_ocr
@@ -57,6 +58,15 @@ def ticket_workflow(settings: Settings, maintenance: MaintenanceFactory) -> Tick
     return TicketWorkflow(saver, settings.budgets, maintenance)
 
 
+def bot_api_key() -> str | None:
+    """The bot is optional: without BOT_API_KEY its endpoints answer 503."""
+    try:
+        return get_secret("BOT_API_KEY").get_secret_value()
+    except MissingSecretError:
+        logger.warning("BOT_API_KEY not set: Telegram bot endpoints disabled")
+        return None
+
+
 def build_services(settings: Settings) -> Services:
     text_embedder, image_embedder = make_embedders(settings)
     stores = Stores(
@@ -83,6 +93,9 @@ def build_services(settings: Settings) -> Services:
         maintenance=maintenance,
         tickets=ticket_workflow(settings, maintenance),
     )
+    salt = get_secret("USER_HASH_SALT").get_secret_value()
+    identity_store = PostgresIdentityStore(postgres_conninfo(settings))
+    identity_store.ensure_schema()
     ing = settings.ingestion
     models = Models(
         text_embedder,
@@ -100,10 +113,12 @@ def build_services(settings: Settings) -> Services:
         upload_dir=UPLOAD_DIR,
         jwt_secret=get_secret("JWT_SECRET").get_secret_value(),
         demo_password=get_secret("DEMO_PASSWORD").get_secret_value(),
-        user_hash_salt=get_secret("USER_HASH_SALT").get_secret_value(),
+        user_hash_salt=salt,
         quota=RequestQuota(settings.budgets.user_requests_per_hour),
         gpu_quota=GpuQuota(settings.budgets.user_gpu_seconds_per_day),
         approval_secret=get_secret("APPROVAL_SECRET").get_secret_value(),
+        identities=Identities(identity_store, salt),
+        bot_api_key=bot_api_key(),
     )
 
 

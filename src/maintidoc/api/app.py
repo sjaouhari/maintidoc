@@ -1,14 +1,20 @@
 """HTTP API: login, question (+ photo), display of cited elements, PDF upload (V1); equipment
-history, open tickets and the technician's decision on a ticket draft (V3).
+history, open tickets and the technician's decision on a ticket draft (V3); Telegram account
+linking and the bot's short user tokens (V4).
 
 The token only proves who is calling: the user (role, groups) is read from the user table at
 every request. Access is checked twice (hard rule 2): the search filters by group, and before
 anything is shown the API checks each cited element again against the metadata table. A citation
 the user may not see blocks the whole response (it would be a bug, never a normal case).
+
+The bot is a client like the web interface: it holds no rule. With its service key it can only
+obtain a token for a Telegram account its user linked with a one-time code; every later call
+carries that user's token and goes through the same checks.
 """
 
 from __future__ import annotations
 
+import hmac
 import re
 import threading
 import time
@@ -17,7 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from PIL import Image
@@ -29,6 +35,7 @@ from maintidoc.agent.service import Assistant
 from maintidoc.agent.tickets import TicketWorkflow, expired, outcome
 from maintidoc.api.quotas import GpuQuota, RequestQuota
 from maintidoc.api.uploads import UploadRejectedError, check_pdf, upload_entry
+from maintidoc.auth.identities import CODE_TTL_S, Identities, account_hash
 from maintidoc.auth.tokens import (
     InvalidTokenError,
     create_access_token,
@@ -49,6 +56,8 @@ from maintidoc.schemas import (
     Chunk,
     Intervention,
     OpenTicket,
+    TelegramAccount,
+    TelegramLink,
     TicketDecision,
     TicketDraft,
     TicketOutcome,
@@ -62,6 +71,8 @@ from maintidoc.vlm.images import ImageRejectedError, load_image
 NOT_FOUND = "Élément introuvable ou non autorisé."
 NO_PENDING = "Aucun brouillon de ticket en attente pour cette demande."
 REQUEST_ID_RE = re.compile(r"^[0-9a-f]{32}$")
+BOT_TOKEN_TTL_S = 300  # one bot message: a short token, fetched again for the next message
+LINK_ATTEMPTS_PER_HOUR = 5  # per Telegram account: guessing a code is hopeless
 
 
 @dataclass
@@ -79,6 +90,12 @@ class Services:
     quota: RequestQuota
     gpu_quota: GpuQuota
     approval_secret: str
+    # V4: Telegram account links, and the bot's service key (None: bot endpoints disabled).
+    identities: Identities | None = None
+    bot_api_key: str | None = None
+    link_attempts: RequestQuota = field(
+        default_factory=lambda: RequestQuota(LINK_ATTEMPTS_PER_HOUR)
+    )
     # One model-heavy task at a time: the laptop has no memory for two (D-033).
     lock: threading.Lock = field(default_factory=threading.Lock)
     # One decision at a time: a draft cannot be approved twice concurrently.
@@ -182,6 +199,30 @@ def check_equipment_id(equipment_id: str) -> None:
         raise HTTPException(404, "Équipement introuvable ou non autorisé.")
 
 
+def identities_of(services: Services) -> Identities:
+    if services.identities is None:
+        raise HTTPException(503, "Liaison des comptes de messagerie non configurée.")
+    return services.identities
+
+
+def bot_caller(
+    services: Annotated[Services, Depends(get_services)],
+    x_bot_key: Annotated[str | None, Header()] = None,
+) -> Identities:
+    """Only the bot service may call the bot endpoints (key compared in constant time)."""
+    identities = identities_of(services)
+    if services.bot_api_key is None:
+        raise HTTPException(503, "Bot non configuré.")
+    if x_bot_key is None or not hmac.compare_digest(
+        x_bot_key.encode("utf-8"), services.bot_api_key.encode("utf-8")
+    ):
+        raise HTTPException(401, "Clé du bot invalide.")
+    return identities
+
+
+BotIdentities = Annotated[Identities, Depends(bot_caller)]
+
+
 def create_app(services: Services) -> FastAPI:
     settings, metadata = services.settings, services.stores.metadata
     app = FastAPI(title="MaintiDoc API", version="1.0")
@@ -189,7 +230,7 @@ def create_app(services: Services) -> FastAPI:
 
     def log(
         route: str,
-        user: User,
+        user: User | None,
         status: int,
         started: float,
         content: dict[str, Any] | None = None,
@@ -198,7 +239,7 @@ def create_app(services: Services) -> FastAPI:
         log_request(
             {
                 "route": route,
-                "user": hash_user_id(user.user_id, services.user_hash_salt),
+                "user": hash_user_id(user.user_id, services.user_hash_salt) if user else None,
                 "status": status,
                 "latency_ms": int((time.perf_counter() - started) * 1000),
                 **fields,
@@ -460,5 +501,47 @@ def create_app(services: Services) -> FastAPI:
             "pages": pages,
             "elements": elements,
         }
+
+    # --- V4: Telegram accounts (L4.2) -------------------------------------------------------
+
+    @app.post("/v1/link-codes")
+    def link_code(user: SessionUser) -> dict[str, Any]:
+        """A one-time code (10 min) that links a Telegram account to the logged-in user."""
+        started = time.perf_counter()
+        code = identities_of(services).create_code(user.user_id)
+        log("/v1/link-codes", user, 200, started)
+        return {"code": code, "expires_in_s": CODE_TTL_S}
+
+    @app.delete("/v1/links/telegram")
+    def unlink_telegram(user: SessionUser) -> dict[str, int]:
+        started = time.perf_counter()
+        removed = identities_of(services).unlink("telegram", user.user_id)
+        log("/v1/links/telegram", user, 200, started, removed=removed)
+        return {"removed": removed}
+
+    @app.post("/v1/bot/link")
+    def bot_link(identities: BotIdentities, body: TelegramLink) -> dict[str, Any]:
+        started = time.perf_counter()
+        account = account_hash("telegram", body.telegram_id, services.user_hash_salt)
+        if not services.link_attempts.allow(account):
+            log("/v1/bot/link", None, 429, started)
+            raise HTTPException(429, "Trop de tentatives de liaison : réessayez dans une heure.")
+        user_id = identities.redeem("telegram", body.telegram_id, body.code)
+        user = services.users.get(user_id) if user_id else None
+        if user is None:
+            log("/v1/bot/link", None, 400, started)
+            raise HTTPException(400, "Code invalide, déjà utilisé ou expiré.")
+        log("/v1/bot/link", user, 200, started)
+        return {"user": user.model_dump()}
+
+    @app.post("/v1/bot/token")
+    def bot_token(identities: BotIdentities, body: TelegramAccount) -> dict[str, Any]:
+        """A short token of the user linked to this Telegram account; nothing for the others."""
+        user_id = identities.user_of("telegram", body.telegram_id)
+        user = services.users.get(user_id) if user_id else None
+        if user is None:
+            raise HTTPException(404, "Compte Telegram non lié à un utilisateur MaintiDoc.")
+        token = create_access_token(user.user_id, services.jwt_secret, BOT_TOKEN_TTL_S)
+        return {"access_token": token, "token_type": "bearer", "user": user.model_dump()}
 
     return app
