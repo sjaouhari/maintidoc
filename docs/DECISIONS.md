@@ -711,3 +711,20 @@ interprétations d'un point ambigu du cahier des charges sont marquées **[inter
   autres) : limite inscrite dans la fiche de limites. Les brouillons en attente du bot sont en mémoire :
   un redémarrage du bot les oublie, il faut alors reposer la demande (rien n'est créé sans `/approve`).
 
+## D-056 — Intégration continue : tests, secrets et dépendances (V4, L4.4, 2026-12-15)
+
+- **Contexte.** Le cahier des charges (§11) demande d'automatiser les tests unitaires, d'intégration
+  et de sécurité, et de contrôler les secrets et les dépendances dans la chaîne CI.
+- **Décision.** `.github/workflows/ci.yml`, deux tâches sur `ubuntu-24.04`, actions épinglées par
+  commit : (1) `uv sync --frozen`, ruff, format, mypy, `pytest -m "not integration"` (tests unitaires
+  et de sécurité, sans réseau ni modèle) ; (2) gitleaks 8.30.1 sur **tout** l'historique Git (binaire
+  officiel, empreinte SHA-256 vérifiée) et pip-audit 2.10.1 sur les dépendances verrouillées, extras
+  compris. Les tests d'intégration demandent la pile Docker et les modèles : ils restent locaux
+  (`make test-integration`). Correctifs appliqués à l'audit : `filelock` 4.2.4 → 4.6.1 et
+  `opentelemetry-api` 1.45.1 → 1.46.1 (dépendances transitives). **Risque accepté** : `orjson` 3.13.0
+  (via LangGraph et LangSmith) a quatre avis (PYSEC-2026-4403 à 4406) sans version corrigée publiée ;
+  ils sont ignorés par identifiant seulement, tout nouvel avis fait échouer la CI. `torch` et
+  `torchvision` (roues CPU `+cpu`) ne sont pas auditables par pip-audit.
+- **Conséquence.** Le premier passage de la CI aura lieu au prochain envoi sur GitHub. gitleaks n'a pas
+  pu être exécuté sur le poste (exécution d'un binaire téléchargé refusée) : son premier résultat sera
+  celui de la CI.
