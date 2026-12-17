@@ -33,7 +33,8 @@ Goal set by the user: finish early.
       `--judge`), commit the report (docs/livrables/07_evaluation_v4.md §5). The laptop rebooted twice
       while starting the full stack on 2026-12-15: close other applications first (D-057)
 - [ ] F — push to GitHub (first CI run: gitleaks, pip-audit), then `git tag v4.0.0` +
-      `make release TAG=v4.0.0`
+      `make release TAG=v4.0.0` — pushed on 2026-12-17, CI run #1 green (both jobs); tag and release
+      not done yet
 
 ## V1 — Étape 1 : RAG agentique multimodal (L1.1–L1.6 + Activité Partie I)
 
@@ -96,9 +97,10 @@ with verifiable document/page references; another group's documents never appear
 - [ ] L4.3 full Docker Compose + installation guide; versions recorded; tagged images + `make rollback`
       — guide and versions written (docs/livrables/09_deploiement_v4.md); `make release` / `make
       rollback` not run yet (🧑 F)
-- [ ] L4.4 security suite (all hard rules, injection, access control, approval) + CI (ruff, mypy, tests,
+- [x] L4.4 security suite (all hard rules, injection, access control, approval) + CI (ruff, mypy, tests,
       gitleaks, pip-audit) — suite done, one or more tests per rule incl. a gullible-model injection
-      test (docs/livrables/08_securite_v4.md); CI written, first run at the first push (🧑 F)
+      test (docs/livrables/08_securite_v4.md); first CI run green on 2026-12-17 (lint/types/tests job
+      and gitleaks/pip-audit job)
 - [ ] L4.5 ~150 scenarios (40/30/20/20/20/20), latency, citations, security, resources, GPU time,
       LLM-as-judge groundedness as a complement; report only from `eval/reports/` + MLflow
       — generator, runner, judge, resources, MLflow logging done and tested (D-057); the real run
@@ -109,6 +111,7 @@ with verifiable document/page references; another group's documents never appear
 ## Definition of done
 
 - [ ] `make up && make corpus && make ingest` works from a fresh clone; demo end to end (web + Telegram)
-- [ ] `make test`, `make test-security`, `make lint` green; CI green
+- [x] `make test`, `make test-security`, `make lint` green; CI green (2026-12-17: 428 tests locally,
+      CI run #1 green)
 - [ ] Evaluation report + reranker comparison in `eval/reports/` and MLflow
 - [ ] All French deliverables (L1.1–L4.7, note technique) exist and match reality
